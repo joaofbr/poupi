@@ -29,6 +29,9 @@ interface Runtime {
 const APP_WIDTH = 390
 const APP_HEIGHT = 844
 const APP_NAV = 84
+const READING_SPEED = 0.7
+const CATCH_UP_SPEED = 1.8
+const HERO_SPEED = 0.78
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
 const range = (value: number, from: number, to: number) => clamp01((value - from) / (to - from))
@@ -186,10 +189,11 @@ function setupHero(section: HTMLElement, mode: Mode) {
       if (started || !entries.some((item) => item.intersectionRatio >= 0.5)) return
       started = true
       observer.disconnect()
-      gsap.delayedCall(0.5, () => timeline.play())
+      gsap.delayedCall(0.9, () => timeline.play())
     },
     { threshold: 0.55 },
   )
+  timeline.timeScale(HERO_SPEED)
   if (mode.reduced) timeline.progress(1, true)
   else observer.observe(stage)
 
@@ -265,6 +269,7 @@ function setupMonth(section: HTMLElement, mode: Mode): Chapter {
     .addLabel('a')
     .to(state, { day: 5, duration: 0.05 })
     .to(state, { sheet: 1, duration: 0.55, ease: 'power2.out' })
+    .to({}, { duration: 0.7 })
     .to(state, { confirm: 1, duration: 0.85, ease: 'power1.inOut' })
     .addLabel('b')
     .to({}, { duration: 0.15 })
@@ -343,6 +348,7 @@ function setupFamily(section: HTMLElement, mode: Mode): Chapter {
     .to(state, { sheet: 1, duration: 0.45, ease: 'power2.out' })
     .addLabel('a')
     .to(state, { confirm: 1, duration: 0.7, ease: 'power1.inOut' })
+    .to({}, { duration: 0.5 })
     .to(state, { swap: 1, duration: 0.7, ease: 'power1.inOut' })
     .addLabel('b')
     .to({}, { duration: 0.15 })
@@ -482,6 +488,7 @@ function runChapter(section: HTMLElement, chapter: Chapter, mode: Mode): Runtime
 
   const go = (index: number, instant: boolean) => {
     if (index === current) return
+    const skipped = Number.isNaN(current) ? 0 : Math.abs(index - current)
     current = index
     steps.forEach((step, i) => step.classList.toggle('on', i === Math.max(0, index)))
     const target = index < 0 ? 0 : times[index]
@@ -493,16 +500,14 @@ function runChapter(section: HTMLElement, chapter: Chapter, mode: Mode): Runtime
       return
     }
     const distance = Math.abs(target - chapter.timeline.time())
-    tween = chapter.timeline.tweenTo(target, {
-      duration: Math.min(1.6, Math.max(0.35, distance * 0.85)),
-      ease: 'power1.inOut',
-    })
+    const duration = skipped > 1 ? Math.min(1.8, distance / CATCH_UP_SPEED) : Math.min(3.2, Math.max(0.8, distance / READING_SPEED))
+    tween = chapter.timeline.tweenTo(target, { duration, ease: 'none' })
   }
 
   const line = () => {
-    if (mode.wide) return window.innerHeight * 0.6
+    if (mode.wide) return window.innerHeight * 0.68
     const bottom = visual.getBoundingClientRect().bottom
-    return bottom + (window.innerHeight - bottom) * 0.5
+    return bottom + (window.innerHeight - bottom) * 0.62
   }
 
   chapter.measure()

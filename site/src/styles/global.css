@@ -630,6 +630,13 @@ section[id] { scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top, 0p
 .is-animated .replay svg { width: 15px; height: 15px; }
 .is-animated .replay:hover { background: var(--surface); color: var(--ink); }
 .is-animated .hero.played .replay { opacity: 1; visibility: visible; }
+.is-animated .month-chip { display: grid; }
+@media (max-width: 899px) {
+  .is-animated .month-chip { left: 50%; bottom: 56px; translate: -50% 0; background: var(--surface); }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .is-animated .month-chip { right: calc(100% - 28px); top: 9%; }
+}
 
 @media (min-width: 900px) {
   .is-animated .chapter .scene-inner {
