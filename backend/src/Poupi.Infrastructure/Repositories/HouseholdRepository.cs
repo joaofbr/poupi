@@ -61,6 +61,34 @@ public class HouseholdRepository(AppDbContext db) : IHouseholdRepository
             await db.Households.CountAsync(h => h.CreatedAt >= signupsSince, ct));
     }
 
+    public async Task<List<ActivityDay>> ListActivityAsync(
+        DateTime since, TimeSpan utcOffset, CancellationToken ct = default)
+    {
+        var rows = await db.Transactions
+            .Where(t => t.CreatedAt >= since)
+            .Where(t => db.Households.Any(
+                h => h.Id == t.HouseholdId && h.Status == HouseholdStatus.Active))
+            .GroupBy(t => new { t.HouseholdId, Day = (t.CreatedAt + utcOffset).Date })
+            .Select(g => new
+            {
+                g.Key.HouseholdId,
+                g.Key.Day,
+                Entries = g.Select(t => t.SeriesId ?? t.Id).Distinct().Count(),
+            })
+            .ToListAsync(ct);
+
+        return rows
+            .Select(r => new ActivityDay(r.HouseholdId, DateOnly.FromDateTime(r.Day), r.Entries))
+            .ToList();
+    }
+
+    public Task<List<HouseholdApproval>> ListApprovalsAsync(
+        DateTime since, CancellationToken ct = default) =>
+        db.Households
+            .Where(h => h.Status == HouseholdStatus.Active && h.ApprovedAt >= since)
+            .Select(h => new HouseholdApproval(h.Id, h.ApprovedAt!.Value))
+            .ToListAsync(ct);
+
     public async Task DeleteWithDataAsync(Guid id, CancellationToken ct = default)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);

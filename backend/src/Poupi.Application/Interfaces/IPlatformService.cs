@@ -5,6 +5,7 @@ namespace Poupi.Application.Interfaces;
 public interface IPlatformService
 {
     Task<PlatformOverviewDto> GetOverviewAsync(CancellationToken ct = default);
+    Task<PlatformMetricsDto> GetMetricsAsync(CancellationToken ct = default);
     Task<List<AccountDto>> ListAccountsAsync(CancellationToken ct = default);
     Task<AccountActionResultDto> ApproveAsync(
         Guid householdId, Guid developerId, CancellationToken ct = default);

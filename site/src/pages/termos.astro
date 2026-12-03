@@ -1,7 +1,7 @@
 ---
 import Legal from '../layouts/Legal.astro'
 import Contact from '../components/Contact.astro'
-import { APP_URL, LINKS, OWNER_NAME } from '../data/site'
+import { APP_URL, FOUNDER_PRICE, LINKS, OWNER_NAME } from '../data/site'
 
 const sections = [
   { id: 'quem-somos', label: 'Quem oferece o Poupi' },
@@ -73,6 +73,12 @@ const sections = [
       O Poupi é <strong>gratuito durante o beta</strong>. Se um dia passarmos a cobrar pelo serviço ou por algum recurso dele,
       avisaremos antes, por e-mail e no próprio app, com antecedência e com as condições por escrito. Você poderá decidir se
       continua. Nenhuma cobrança será feita sem a sua concordância.
+    </p>
+    <p>
+      <strong>Preço de fundador.</strong> Toda conta aprovada durante o beta tem preço de fundador: quando a cobrança começar,
+      ela pagará {FOUNDER_PRICE.individual} por mês no plano individual ou {FOUNDER_PRICE.family} por mês no plano família. O
+      preço vale para a conta inteira, incluindo os integrantes do plano família, e se mantém enquanto a assinatura continuar
+      ativa, sem interrupção. Se a assinatura for cancelada, uma nova contratação segue o preço em vigor na época.
     </p>
   </section>
 

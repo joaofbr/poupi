@@ -220,6 +220,19 @@ const ICONS = {
     ['rect', { x: 6, y: 2.5, width: 12, height: 19, rx: 2.5 }],
     ['path', { d: 'M11 18h2' }],
   ],
+  gift: [
+    ['rect', { x: 3, y: 8, width: 18, height: 4, rx: 1 }],
+    ['path', { d: 'M12 8v13' }],
+    ['path', { d: 'M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7' }],
+    ['path', { d: 'M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5' }],
+  ],
+  copy: [
+    ['rect', { x: 8, y: 8, width: 13, height: 13, rx: 2 }],
+    ['path', { d: 'M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3' }],
+  ],
+  star: [
+    ['path', { d: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z' }],
+  ],
 } satisfies Record<string, SvgChild[]>
 
 export type IconName = keyof typeof ICONS

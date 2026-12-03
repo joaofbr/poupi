@@ -3,13 +3,14 @@ import { Icon } from '@/components/ui/Icon'
 import { QueryError } from '@/components/ui/QueryError'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { daysFromToday, formatDateShort, formatMoney, plural } from '@/lib/format'
-import { billShortLabel, closesInLabel } from '../billing'
+import { billShortLabel, closesInLabel, dueInLabel, lastPurchaseDay } from '../billing'
 import type { OpenBill } from '../hooks'
 import type { Card } from '../types'
 
 interface CardDetailsProps {
   card: Card
   bill: OpenBill | undefined
+  unpaid: OpenBill | undefined
   owner: string | null
   loading: boolean
   failed: boolean
@@ -17,12 +18,23 @@ interface CardDetailsProps {
   onEdit: () => void
 }
 
-export function CardDetails({ card, bill, owner, loading, failed, onRetry, onEdit }: CardDetailsProps) {
+export function CardDetails({
+  card,
+  bill,
+  unpaid,
+  owner,
+  loading,
+  failed,
+  onRetry,
+  onEdit,
+}: CardDetailsProps) {
   return (
     <section
       aria-label={`Fatura aberta do ${card.name}`}
       className="rounded-2xl border border-border bg-surface p-5 shadow-card"
     >
+      {unpaid && <UnpaidBill bill={unpaid} />}
+
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[13px] font-semibold text-text-2">
@@ -62,15 +74,32 @@ export function CardDetails({ card, bill, owner, loading, failed, onRetry, onEdi
   )
 }
 
+function UnpaidBill({ bill }: { bill: OpenBill }) {
+  return (
+    <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-border-strong px-3.5 py-3">
+      <div className="min-w-0">
+        <div className="text-[12.5px] font-semibold text-text-2">
+          Fatura de {billShortLabel(bill.cycle.month)} · fechada
+        </div>
+        <div className="text-[18px] font-extrabold tracking-tight">{formatMoney(bill.total)}</div>
+      </div>
+      <div className="flex-shrink-0 text-right">
+        <div className="text-[13px] font-semibold text-text">
+          {dueInLabel(daysFromToday(bill.cycle.dueOn))}
+        </div>
+        <div className="text-[12.5px] text-text-3">{formatDateShort(bill.cycle.dueOn)}</div>
+      </div>
+    </div>
+  )
+}
+
 function CycleDetails({ card, bill, owner }: { card: Card; bill: OpenBill; owner: string | null }) {
   const { cycle } = bill
   const total = Math.max(1, daysFromToday(cycle.closesOn) - daysFromToday(cycle.opensOn))
   const elapsed = Math.min(total, Math.max(0, -daysFromToday(cycle.opensOn)))
   const progress = Math.round((elapsed / total) * 100)
   const closesIn = daysFromToday(cycle.closesOn)
-  const [year, month, day] = cycle.closesOn.split('-').map(Number)
-  const lastDay = new Date(year, month - 1, day - 1)
-  const lastDayLabel = `${String(lastDay.getDate()).padStart(2, '0')}/${String(lastDay.getMonth() + 1).padStart(2, '0')}`
+  const lastDayLabel = lastPurchaseDay(cycle)
 
   return (
     <>

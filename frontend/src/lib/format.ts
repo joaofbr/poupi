@@ -23,12 +23,26 @@ export function formatMoney(value: number): string {
   )
 }
 
+export function formatPrice(value: number): string {
+  return (
+    'R$ ' +
+    value.toLocaleString('pt-BR', {
+      minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+      maximumFractionDigits: 2,
+    })
+  )
+}
+
 export function formatSignedMoney(value: number): string {
   return (value < 0 ? '- ' : '') + formatMoney(value)
 }
 
 export function formatPeriodLabel(year: number, month: number): string {
   return `${MONTHS_PT[month]} ${year}`
+}
+
+export function formatMonthName(month: number): string {
+  return MONTHS_PT[month]
 }
 
 export function formatMonthShort(month: number): string {

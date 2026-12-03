@@ -8,6 +8,16 @@ public record PlatformOverviewDto(
     int Users,
     int SignupsLast30Days);
 
+public record PlatformMetricsDto(
+    int ActiveLast7Days,
+    int ActiveLast30Days,
+    List<WeeklyActivityDto> Weeks,
+    List<CohortDto> Cohorts);
+
+public record WeeklyActivityDto(DateOnly WeekStart, int Entries, int ActiveAccounts);
+
+public record CohortDto(string Month, int Approved, int ActiveNextMonth, bool NextMonthInProgress);
+
 public record AccountActionResultDto(bool EmailSent);
 
 public record AccountDto(

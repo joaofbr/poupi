@@ -14,7 +14,9 @@ export const CONTACT_EMAIL: string | null = null
 
 export const OWNER_NAME: string | null = null
 
-export const LEGAL_UPDATED = '21 de novembro de 2026'
+export const LEGAL_UPDATED = '3 de dezembro de 2026'
+
+export const FOUNDER_PRICE = { individual: 'R$ 10', family: 'R$ 15' }
 
 export const SITE = {
   title: 'Poupi: escreveu, tá lançado',

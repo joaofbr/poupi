@@ -3,12 +3,18 @@ import type {
   Account,
   AccountAction,
   AccountActionResult,
+  PlatformMetrics,
   PlatformOverview,
 } from './types'
 
 export const platformApi = {
   async getOverview(): Promise<PlatformOverview> {
     const { data } = await apiClient.get<PlatformOverview>('/platform/overview')
+    return data
+  },
+
+  async getMetrics(): Promise<PlatformMetrics> {
+    const { data } = await apiClient.get<PlatformMetrics>('/platform/metrics')
     return data
   },
 

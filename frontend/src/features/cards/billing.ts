@@ -13,7 +13,7 @@ function daysIn({ year, month }: Month): number {
   return new Date(year, month + 1, 0).getDate()
 }
 
-function addMonths({ year, month }: Month, delta: number): Month {
+export function addMonths({ year, month }: Month, delta: number): Month {
   const date = new Date(year, month + delta, 1)
   return { year: date.getFullYear(), month: date.getMonth() }
 }
@@ -75,6 +75,18 @@ export function closesInLabel(days: number): string {
   if (days <= 0) return 'fecha hoje'
   if (days === 1) return 'fecha amanhã'
   return `fecha em ${days} dias`
+}
+
+export function dueInLabel(days: number): string {
+  if (days <= 0) return 'vence hoje'
+  if (days === 1) return 'vence amanhã'
+  return `vence em ${days} dias`
+}
+
+export function lastPurchaseDay(cycle: BillCycle): string {
+  const [year, month, day] = cycle.closesOn.split('-').map(Number)
+  const last = new Date(year, month - 1, day - 1)
+  return `${String(last.getDate()).padStart(2, '0')}/${String(last.getMonth() + 1).padStart(2, '0')}`
 }
 
 export interface BillCycle {

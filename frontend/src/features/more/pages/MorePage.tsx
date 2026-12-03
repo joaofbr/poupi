@@ -7,6 +7,9 @@ import { useAccount } from '@/features/household/useAccount'
 import { InstallSheet } from '@/features/install/InstallSheet'
 import { useAddToHomeScreen } from '@/features/install/useAddToHomeScreen'
 import { usePlatformOverview } from '@/features/platform/hooks'
+import { FounderBadge } from '@/features/household/FounderCard'
+import { ShareSheet } from '@/features/share/ShareSheet'
+import { useSharePoupi } from '@/features/share/share'
 import {
   CONSOLE_PATH,
   MORE_NAV_ITEMS,
@@ -21,6 +24,7 @@ export function MorePage() {
   const plan = useHousehold().data?.plan
   const pending = usePlatformOverview().data?.pendingAccounts ?? 0
   const install = useAddToHomeScreen()
+  const share = useSharePoupi()
 
   return (
     <div className="max-w-[560px]">
@@ -35,6 +39,8 @@ export function MorePage() {
           </div>
         </div>
       </div>
+
+      <FounderBadge />
 
       <nav className="mb-4 overflow-hidden rounded-[20px] border border-border bg-surface shadow-card">
         {visibleNavItems(MORE_NAV_ITEMS, { isAdmin, isDeveloper, plan }).map((item) => (
@@ -58,6 +64,24 @@ export function MorePage() {
           </Link>
         ))}
       </nav>
+
+      <button
+        type="button"
+        onClick={() => void share.share()}
+        className="mb-4 flex w-full items-center gap-3 rounded-[20px] border border-border bg-surface p-4 text-left shadow-card hover:bg-surface-2"
+      >
+        <span className="flex h-[38px] w-[38px] flex-shrink-0 items-center justify-center rounded-[11px] bg-primary-weak text-primary">
+          <Icon name="gift" size={19} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14.5px] font-semibold text-text">Indicar o Poupi</span>
+          <span className="block text-[12.5px] text-text-3">
+            Mande para quem também quer organizar as contas.
+          </span>
+        </span>
+        <Icon name="chevronRight" size={18} className="text-text-3" />
+      </button>
+      {share.sheetOpen && <ShareSheet onClose={share.closeSheet} />}
 
       {install.available && install.platform && (
         <>

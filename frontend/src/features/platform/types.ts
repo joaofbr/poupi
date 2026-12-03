@@ -9,6 +9,26 @@ export interface PlatformOverview {
   signupsLast30Days: number
 }
 
+export interface WeeklyActivity {
+  weekStart: string
+  entries: number
+  activeAccounts: number
+}
+
+export interface Cohort {
+  month: string
+  approved: number
+  activeNextMonth: number
+  nextMonthInProgress: boolean
+}
+
+export interface PlatformMetrics {
+  activeLast7Days: number
+  activeLast30Days: number
+  weeks: WeeklyActivity[]
+  cohorts: Cohort[]
+}
+
 export type AccountStatus = 'pending' | 'active' | 'suspended'
 
 export interface Account {

@@ -51,5 +51,9 @@ public class HouseholdService(
         await households.GetByIdAsync(householdId, ct)
         ?? throw new UnauthorizedException("Sessão inválida. Entre novamente.");
 
-    private static HouseholdDto ToDto(Household household) => new(household.Plan.ToDto());
+    private static HouseholdDto ToDto(Household household) => new(
+        household.Plan.ToDto(),
+        FounderPricing.Applies(household)
+            ? new FounderOfferDto(FounderPricing.Individual, FounderPricing.Family)
+            : null);
 }

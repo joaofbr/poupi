@@ -8,10 +8,12 @@ import {
 } from '@/features/finance/TransactionSheetProvider'
 import { InstallBanner } from '@/features/install/InstallBanner'
 import { OnboardingHost } from '@/features/onboarding/OnboardingHost'
+import { ShareButton } from '@/features/share/ShareButton'
 import { Sidebar } from './Sidebar'
 import { BottomNav } from './BottomNav'
 import { PullToRefresh } from './PullToRefresh'
 import { MORE_PATH, getPageTitle } from './navConfig'
+import { useScrollToTopOnNavigate } from './useScrollToTopOnNavigate'
 
 export function AppLayout() {
   return (
@@ -27,6 +29,7 @@ function AppShell() {
   const location = useLocation()
   const { openNew } = useTransactionSheet()
   const title = getPageTitle(location.pathname)
+  useScrollToTopOnNavigate()
 
   return (
     <div className="flex min-h-screen">
@@ -35,17 +38,18 @@ function AppShell() {
 
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-border bg-bg px-5 py-3.5">
-          <div className="flex items-center gap-2.5 lg:hidden">
+          <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
             <Logo size={36} withWordmark={false} />
-            <span className="text-[17px] font-extrabold tracking-tight">
+            <span className="truncate text-[17px] font-extrabold tracking-tight">
               {title}
             </span>
           </div>
-          <h1 className="hidden text-[21px] font-extrabold tracking-tight lg:block">
+          <h1 className="hidden truncate text-[21px] font-extrabold tracking-tight lg:block">
             {title}
           </h1>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-shrink-0 items-center gap-2">
+            <ShareButton />
             <ThemeToggle />
           </div>
         </header>

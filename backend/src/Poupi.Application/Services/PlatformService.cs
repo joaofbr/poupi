@@ -16,6 +16,9 @@ public class PlatformService(
     ILogger<PlatformService> logger) : IPlatformService
 {
     private const int SignupWindowDays = 30;
+    private const int MetricWeeks = 8;
+    private const int CohortMonths = 3;
+    private static readonly TimeSpan BrazilOffset = TimeSpan.FromHours(-3);
 
     public async Task<PlatformOverviewDto> GetOverviewAsync(CancellationToken ct = default)
     {
@@ -28,6 +31,70 @@ public class PlatformService(
             counts.FamilyAccounts,
             counts.Users,
             counts.SignupsLast30Days);
+    }
+
+    public async Task<PlatformMetricsDto> GetMetricsAsync(CancellationToken ct = default)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow + BrazilOffset);
+        var currentMonth = new DateOnly(today.Year, today.Month, 1);
+        var firstCohort = currentMonth.AddMonths(-CohortMonths);
+        var currentWeek = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+        var firstWeek = currentWeek.AddDays(-7 * (MetricWeeks - 1));
+        var activitySince = new[] { firstCohort.AddMonths(1), firstWeek, today.AddDays(-29) }.Min();
+
+        var activity = await households.ListActivityAsync(ToUtc(activitySince), BrazilOffset, ct);
+        var approvals = await households.ListApprovalsAsync(ToUtc(firstCohort), ct);
+
+        int ActiveBetween(DateOnly from, DateOnly until) => activity
+            .Where(a => a.Day >= from && a.Day < until)
+            .Select(a => a.HouseholdId)
+            .Distinct()
+            .Count();
+
+        var weeks = Enumerable.Range(0, MetricWeeks)
+            .Select(i => firstWeek.AddDays(7 * i))
+            .Select(start => new WeeklyActivityDto(
+                start,
+                activity.Where(a => a.Day >= start && a.Day < start.AddDays(7)).Sum(a => a.Entries),
+                ActiveBetween(start, start.AddDays(7))))
+            .ToList();
+
+        var cohorts = Enumerable.Range(0, CohortMonths)
+            .Select(i => firstCohort.AddMonths(i))
+            .Select(month =>
+            {
+                var next = month.AddMonths(1);
+                var approved = approvals
+                    .Where(a => MonthOf(a.ApprovedAt) == month)
+                    .Select(a => a.HouseholdId)
+                    .ToHashSet();
+                var activeNext = activity
+                    .Where(a => a.Day >= next && a.Day < next.AddMonths(1) && approved.Contains(a.HouseholdId))
+                    .Select(a => a.HouseholdId)
+                    .Distinct()
+                    .Count();
+                return new CohortDto(
+                    $"{month.Year:D4}-{month.Month:D2}",
+                    approved.Count,
+                    activeNext,
+                    next == currentMonth);
+            })
+            .ToList();
+
+        return new PlatformMetricsDto(
+            ActiveBetween(today.AddDays(-6), today.AddDays(1)),
+            ActiveBetween(today.AddDays(-29), today.AddDays(1)),
+            weeks,
+            cohorts);
+    }
+
+    private static DateTime ToUtc(DateOnly localDay) =>
+        DateTime.SpecifyKind(localDay.ToDateTime(TimeOnly.MinValue) - BrazilOffset, DateTimeKind.Utc);
+
+    private static DateOnly MonthOf(DateTime utc)
+    {
+        var local = utc + BrazilOffset;
+        return new DateOnly(local.Year, local.Month, 1);
     }
 
     public async Task<List<AccountDto>> ListAccountsAsync(CancellationToken ct = default)

@@ -16,6 +16,10 @@ public class PlatformController(IPlatformService service) : ControllerBase
     public async Task<PlatformOverviewDto> Overview(CancellationToken ct) =>
         await service.GetOverviewAsync(ct);
 
+    [HttpGet("metrics")]
+    public async Task<PlatformMetricsDto> Metrics(CancellationToken ct) =>
+        await service.GetMetricsAsync(ct);
+
     [HttpGet("accounts")]
     public async Task<List<AccountDto>> Accounts(CancellationToken ct) =>
         await service.ListAccountsAsync(ct);

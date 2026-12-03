@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/ToastProvider'
 import { useAuth } from '@/features/auth/useAuth'
 import { getApiErrorMessage } from '@/lib/apiError'
 import { formatDate, formatDaysAgo, plural } from '@/lib/format'
+import { UsageMetrics } from '../components/UsageMetrics'
 import { useAccountAction, usePlatformAccounts, usePlatformOverview } from '../hooks'
 import type { Account, AccountAction } from '../types'
 
@@ -110,6 +111,8 @@ export function ConsolePage() {
           <Metric label="Novas em 30 dias" value={overview?.signupsLast30Days} />
         </div>
       )}
+
+      <UsageMetrics activeAccounts={overview?.activeAccounts} />
 
       {accountsQuery.isError ? (
         <Card>

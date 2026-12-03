@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { daysFromToday, formatMoney } from '@/lib/format'
 import { billShortLabel, closesInLabel } from '../billing'
 import type { OpenBill } from '../hooks'
@@ -13,9 +13,16 @@ interface CardCarouselProps {
   onSelect: (id: string) => void
 }
 
+function centerItem(element: HTMLDivElement | null, index: number, behavior: ScrollBehavior) {
+  const item = element?.children[index] as HTMLElement | undefined
+  if (!element || !item || element.scrollWidth <= element.clientWidth) return
+  element.scrollTo({ left: item.offsetLeft - (element.clientWidth - item.offsetWidth) / 2, behavior })
+}
+
 export function CardCarousel({ cards, bills, ownerOf, selectedId, onSelect }: CardCarouselProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const frame = useRef(0)
+  const centered = useRef(false)
 
   const handleScroll = () => {
     cancelAnimationFrame(frame.current)
@@ -35,16 +42,17 @@ export function CardCarousel({ cards, bills, ownerOf, selectedId, onSelect }: Ca
     })
   }
 
+  useEffect(() => {
+    if (centered.current) return
+    centered.current = true
+    const index = cards.findIndex((card) => card.id === selectedId)
+    if (index > 0) centerItem(scroller.current, index, 'auto')
+  }, [cards, selectedId])
+
   const select = (index: number) => {
     onSelect(cards[index].id)
-    const item = scroller.current?.children[index] as HTMLElement | undefined
-    const element = scroller.current
-    if (!item || !element || element.scrollWidth <= element.clientWidth) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    element.scrollTo({
-      left: item.offsetLeft - (element.clientWidth - item.offsetWidth) / 2,
-      behavior: reduced ? 'auto' : 'smooth',
-    })
+    centerItem(scroller.current, index, reduced ? 'auto' : 'smooth')
   }
 
   return (

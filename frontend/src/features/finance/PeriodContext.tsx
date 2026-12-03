@@ -8,6 +8,7 @@ interface PeriodContextValue {
   label: string
   goToPreviousMonth: () => void
   goToNextMonth: () => void
+  goTo: (year: number, month: number) => void
 }
 
 const PeriodContext = createContext<PeriodContextValue | null>(null)
@@ -30,6 +31,7 @@ export function PeriodProvider({ children }: { children: ReactNode }) {
     label: formatPeriodLabel(year, month),
     goToPreviousMonth: () => shift(-1),
     goToNextMonth: () => shift(1),
+    goTo: (targetYear, targetMonth) => setPeriod({ year: targetYear, month: targetMonth }),
   }
 
   return <PeriodContext.Provider value={value}>{children}</PeriodContext.Provider>

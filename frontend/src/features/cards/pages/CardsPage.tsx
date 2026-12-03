@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { QueryError } from '@/components/ui/QueryError'
@@ -9,9 +10,15 @@ import { useHasFamily, useMembers } from '@/features/finance/hooks'
 import { CardCarousel } from '../components/CardCarousel'
 import { CardDetails } from '../components/CardDetails'
 import { CardFormModal } from '../components/CardFormModal'
-import { useCards, useOpenBills, useSaveCard, useSetCardActive } from '../hooks'
+import { useCards, useOpenBills, useSaveCard, useSetCardActive, useUnpaidBills } from '../hooks'
 import { cardFinish, nextCardColor } from '../palette'
 import type { Card, CardInput } from '../types'
+
+function requestedCardId(state: unknown): string | null {
+  if (typeof state !== 'object' || state === null || !('cardId' in state)) return null
+  const { cardId } = state as { cardId: unknown }
+  return typeof cardId === 'string' ? cardId : null
+}
 
 export function CardsPage() {
   const { showToast } = useToast()
@@ -21,12 +28,14 @@ export function CardsPage() {
   const saveCard = useSaveCard()
   const setActive = useSetCardActive()
   const [modal, setModal] = useState<{ editing: Card | null } | null>(null)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const location = useLocation()
+  const [selectedId, setSelectedId] = useState<string | null>(() => requestedCardId(location.state))
 
   const cards = cardsQuery.data ?? []
   const activeCards = cards.filter((card) => card.active)
   const archivedCards = cards.filter((card) => !card.active)
   const openBills = useOpenBills(activeCards)
+  const unpaidBills = useUnpaidBills(activeCards)
   const selected = activeCards.find((card) => card.id === selectedId) ?? activeCards[0]
 
   const ownerOf = (card: Card) =>
@@ -106,6 +115,7 @@ export function CardsPage() {
             <CardDetails
               card={selected}
               bill={openBills.bills.get(selected.id)}
+              unpaid={unpaidBills.get(selected.id)}
               owner={ownerOf(selected)}
               loading={openBills.isLoading}
               failed={openBills.isError}

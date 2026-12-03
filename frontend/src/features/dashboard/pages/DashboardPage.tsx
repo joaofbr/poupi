@@ -6,6 +6,9 @@ import { MonthSelector } from '@/features/finance/components/MonthSelector'
 import { MonthSummaryCards } from '@/features/finance/components/MonthSummaryCards'
 import { QuickEntryBar } from '@/features/finance/components/QuickEntryBar'
 import { GettingStartedCard } from '@/features/onboarding/GettingStartedCard'
+import { BillAlerts } from '@/features/cards/components/BillAlerts'
+import { MonthRecapCard } from '@/features/finance/components/MonthRecapCard'
+import { FounderCard } from '@/features/household/FounderCard'
 import { DonutChart } from '@/features/finance/components/DonutChart'
 import { RecentTransactions } from '@/features/finance/components/RecentTransactions'
 import { usePeriod } from '@/features/finance/PeriodContext'
@@ -46,6 +49,9 @@ export function DashboardPage() {
 
       <QuickEntryBar />
       <GettingStartedCard />
+      <BillAlerts />
+      <MonthRecapCard />
+      <FounderCard />
 
       {isError ? (
         <div className="rounded-2xl border border-border bg-surface shadow-card">

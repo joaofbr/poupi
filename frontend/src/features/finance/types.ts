@@ -75,8 +75,14 @@ export interface TransactionDraft {
 
 export type HouseholdPlan = 'individual' | 'family'
 
+export interface FounderOffer {
+  individual: number
+  family: number
+}
+
 export interface Household {
   plan: HouseholdPlan
+  founder: FounderOffer | null
 }
 
 export type MemberRole = 'Admin' | 'Member'

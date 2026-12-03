@@ -160,6 +160,30 @@ Regras para não vazar dados entre contas:
 - Enquanto houver guia pendente, toda mutation bem-sucedida atualiza o onboarding (`useRefreshOnboardingOnMutations`);
   depois disso, não há custo.
 
+## Incentivos de uso e indicação
+
+- **Indicar** (`features/share`): botão no cabeçalho e item em "Mais". No celular abre a folha de compartilhar do sistema;
+  no computador ou sem `navigator.share` (Capacitor), a `ShareSheet` com WhatsApp (`wa.me`) e "Copiar mensagem". O link é
+  `env.siteUrl`. Brilha (`data-shine`) até o primeiro compartilhamento (`poupi.shared-at`), nunca com boas-vindas pendentes
+  e nunca com movimento reduzido. Não registra nada no servidor. A folha usa portal: o cabeçalho é `sticky` com `z-20` e
+  prenderia o modal abaixo da barra de baixo.
+- **Avisos de fatura** no Início (`BillAlerts`, `useBillAlerts`): fatura aberta que fecha em até 3 dias e fatura fechada
+  com compras que vence em até 5 dias. No plano família, só cartões da pessoa ou da família. Tocar leva a Cartões com o
+  cartão escolhido (`state.cardId`), que mostra também a fatura fechada a vencer (`useUnpaidBills`).
+- **Resumo do mês** (`MonthRecapCard`): do dia 1 ao 7, o mês anterior (entrou, saiu, sobrou, maior categoria, despesas
+  contra o mês antes). Só aparece se o mês teve lançamentos.
+- **Preço de fundador**: `Application/Common/FounderPricing.cs` (R$ 10 individual, R$ 15 família) vale para família
+  ativa aprovada antes de `BillingStartsAt` (nulo enquanto não houver cobrança). Sai em `GET /api/household` como
+  `founder`. Só admins veem (`FounderCard` no Início depois do checklist, `FounderBadge` em "Mais"). Os Termos e as
+  Perguntas Frequentes do site citam os valores (`FOUNDER_PRICE` em `site/src/data/site.ts`): mudou um, mude os outros.
+- Dispensar aviso, resumo ou cartão de fundador fica no navegador (`lib/localPrefs.ts`, chaves `poupi.*`); a política de
+  privacidade lista isso. Chaves novas usam o prefixo `poupi.`, não `lf.`.
+- **Métricas no Console** (`GET api/platform/metrics`): contas ativas que lançaram em 7 e 30 dias, lançamentos por semana
+  (8 semanas, segunda a domingo, horário de Brasília) e quantas contas aprovadas em cada um dos 3 últimos meses lançaram
+  no mês seguinte. Um lançamento dividido ou repetido conta uma vez (`SeriesId ?? Id`). Só números agregados.
+- E-mails de aviso, resumo e lembrete (rodada 2) dependem do domínio autenticado no Brevo e não mostram valores.
+  "Indique e ganhe" só entra junto com a cobrança.
+
 ## Lançamento rápido (texto livre)
 
 - `POST /api/transactions/interpret` só **lê** o texto e devolve um rascunho (`TransactionDraftDto`), sem gravar.
@@ -341,6 +365,7 @@ Regras para não vazar dados entre contas:
 
 ## Front: armadilhas conhecidas
 
+- Trocar de página volta ao topo (`useScrollToTopOnNavigate`, no `AppLayout`); o voltar do navegador mantém a posição.
 - O cache do TanStack Query é limpo em login, cadastro e logout (`AuthContext`). Com `staleTime` de 5
   minutos, sem isso a próxima conta no mesmo navegador veria os dados da anterior.
 - Se o sucesso de uma mutation faz a própria página se redirecionar (por exemplo, a página depende do
