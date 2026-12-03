@@ -173,8 +173,8 @@ Regras para não vazar dados entre contas:
 - **Resumo do mês** (`MonthRecapCard`): do dia 1 ao 7, o mês anterior (entrou, saiu, sobrou, maior categoria, despesas
   contra o mês antes). Só aparece se o mês teve lançamentos.
 - **Preço de fundador**: `Application/Common/FounderPricing.cs` (R$ 10 individual, R$ 15 família) vale para família
-  ativa aprovada antes de `BillingStartsAt` (nulo enquanto não houver cobrança). Sai em `GET /api/household` como
-  `founder`. Só admins veem (`FounderCard` no Início depois do checklist, `FounderBadge` em "Mais"). Os Termos e as
+  ativa aprovada antes de `BillingStartsAt` (nulo enquanto não houver cobrança). Fica com a conta: cancelar a
+  assinatura e voltar mantém o preço. Sai em `GET /api/household` como `founder`. Só admins veem (`FounderCard` no Início depois do checklist, `FounderBadge` em "Mais"). Os Termos e as
   Perguntas Frequentes do site citam os valores (`FOUNDER_PRICE` em `site/src/data/site.ts`): mudou um, mude os outros.
 - Dispensar aviso, resumo ou cartão de fundador fica no navegador (`lib/localPrefs.ts`, chaves `poupi.*`); a política de
   privacidade lista isso. Chaves novas usam o prefixo `poupi.`, não `lf.`.

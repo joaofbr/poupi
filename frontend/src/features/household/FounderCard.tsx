@@ -43,8 +43,8 @@ export function FounderCard() {
           <strong className="font-semibold text-text">{formatPrice(founder.individual)} por mês</strong>{' '}
           no individual ou{' '}
           <strong className="font-semibold text-text">{formatPrice(founder.family)}</strong> no
-          família, enquanto mantiver a assinatura. Até a cobrança começar, tudo continua grátis, e
-          avisamos antes.
+          família, mesmo que você cancele e volte depois. Até a cobrança começar, tudo continua grátis,
+          e avisamos antes.
         </p>
         <button
           type="button"
@@ -72,7 +72,7 @@ export function FounderBadge() {
         <div className="text-[14.5px] font-semibold text-text">Preço de fundador garantido</div>
         <div className="text-[12.5px] leading-snug text-text-2">
           {formatPrice(founder.individual)} por mês no individual ou {formatPrice(founder.family)} no
-          família, para sempre. Até a cobrança começar, é grátis.
+          família, para sempre, mesmo que você cancele e volte. Até a cobrança começar, é grátis.
         </div>
       </div>
     </div>
