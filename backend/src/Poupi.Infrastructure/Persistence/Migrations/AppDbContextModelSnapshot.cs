@@ -65,6 +65,41 @@ namespace Poupi.Infrastructure.Persistence.Migrations
                     b.ToTable("Cards");
                 });
 
+            modelBuilder.Entity("Poupi.Domain.Entities.CardBillPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("CardId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("HouseholdId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("PaidOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("ReferenceMonth")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardId", "ReferenceMonth")
+                        .IsUnique();
+
+                    b.HasIndex("HouseholdId", "ReferenceMonth");
+
+                    b.ToTable("CardBillPayments");
+                });
+
             modelBuilder.Entity("Poupi.Domain.Entities.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -346,6 +381,21 @@ namespace Poupi.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Poupi.Domain.Entities.CardBillPayment", b =>
+                {
+                    b.HasOne("Poupi.Domain.Entities.Card", null)
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Poupi.Domain.Entities.Household", null)
+                        .WithMany()
+                        .HasForeignKey("HouseholdId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Poupi.Domain.Entities.Category", b =>

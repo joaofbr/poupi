@@ -78,7 +78,9 @@ export function closesInLabel(days: number): string {
 }
 
 export function dueInLabel(days: number): string {
-  if (days <= 0) return 'vence hoje'
+  if (days < -1) return `venceu há ${-days} dias`
+  if (days === -1) return 'venceu ontem'
+  if (days === 0) return 'vence hoje'
   if (days === 1) return 'vence amanhã'
   return `vence em ${days} dias`
 }

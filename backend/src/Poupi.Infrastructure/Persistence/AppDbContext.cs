@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<Card> Cards => Set<Card>();
+    public DbSet<CardBillPayment> CardBillPayments => Set<CardBillPayment>();
     public DbSet<PasswordSetupToken> PasswordSetupTokens => Set<PasswordSetupToken>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
@@ -60,6 +61,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany()
                 .HasForeignKey(c => c.OwnerId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<CardBillPayment>(entity =>
+        {
+            entity.Property(p => p.Amount).HasPrecision(18, 2);
+            entity.HasIndex(p => new { p.CardId, p.ReferenceMonth }).IsUnique();
+            entity.HasIndex(p => new { p.HouseholdId, p.ReferenceMonth });
+            entity.HasOne<Household>()
+                .WithMany()
+                .HasForeignKey(p => p.HouseholdId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Card>()
+                .WithMany()
+                .HasForeignKey(p => p.CardId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<PasswordSetupToken>(entity =>

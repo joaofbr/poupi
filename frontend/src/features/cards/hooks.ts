@@ -6,12 +6,16 @@ import type { Transaction } from '@/features/finance/types'
 import { cardsApi } from './api'
 import { addMonths, billCycle, billMonth } from './billing'
 import type { BillCycle, Month } from './billing'
-import type { Card, CardInput } from './types'
+import type { BillPayment, BillPaymentInput, Card, CardInput } from './types'
 
 export interface OpenBill {
   cycle: BillCycle
   total: number
   purchases: number
+}
+
+export interface ClosedBill extends OpenBill {
+  payment: BillPayment | null
 }
 
 const CLOSING_ALERT_DAYS = 3
@@ -28,8 +32,31 @@ export interface BillAlert {
 
 const monthKey = ({ year, month }: Month) => `${year}-${month}`
 
+const uniqueMonths = (months: Month[]) => [
+  ...new Map(months.map((month) => [monthKey(month), month])).values(),
+]
+
+function useBillPayments(months: Month[]) {
+  const unique = uniqueMonths(months)
+  const queries = useQueries({
+    queries: unique.map((month) => ({
+      queryKey: ['card-payments', month.year, month.month],
+      queryFn: () => cardsApi.getPayments(month),
+    })),
+  })
+  const byMonth = new Map(unique.map((month, index) => [monthKey(month), queries[index].data]))
+
+  return {
+    paymentOf: (card: Card, month: Month) =>
+      byMonth.get(monthKey(month))?.find((payment) => payment.cardId === card.id) ?? null,
+    ready: queries.every((query) => query.data),
+    isError: queries.some((query) => query.isError),
+    refetch: () => queries.forEach((query) => void query.refetch()),
+  }
+}
+
 function useBillTotals(months: Month[]) {
-  const unique = [...new Map(months.map((month) => [monthKey(month), month])).values()]
+  const unique = uniqueMonths(months)
   const queries = useQueries({
     queries: unique.map((month) => ({
       queryKey: ['transactions', month.year, month.month],
@@ -84,21 +111,38 @@ function openCycleOf(card: Card, today: string): BillCycle {
   return billCycle(card, billMonth(card, today))
 }
 
-export function useUnpaidBills(cards: Card[]): Map<string, OpenBill> {
+export function useClosedBills(cards: Card[]) {
   const today = todayIso()
-  const closed = cards
-    .map((card) => ({ card, cycle: billCycle(card, addMonths(openCycleOf(card, today).month, -1)) }))
-    .filter(({ cycle }) => daysFromToday(cycle.dueOn) >= 0)
-  const totals = useBillTotals(closed.map(({ cycle }) => cycle.month))
+  const closed = cards.map((card) => ({
+    card,
+    cycle: billCycle(card, addMonths(openCycleOf(card, today).month, -1)),
+  }))
+  const months = closed.map(({ cycle }) => cycle.month)
+  const totals = useBillTotals(months)
+  const payments = useBillPayments(months)
 
-  const bills = new Map<string, OpenBill>()
-  if (!totals.ready) return bills
-  for (const { card, cycle } of closed) {
-    const charges = totals.chargesOf(card, cycle.month) ?? []
-    if (charges.length === 0) continue
-    bills.set(card.id, { cycle, total: sumOf(charges), purchases: groupTransactions(charges).length })
+  const bills = new Map<string, ClosedBill>()
+  if (totals.ready && payments.ready) {
+    for (const { card, cycle } of closed) {
+      const charges = totals.chargesOf(card, cycle.month) ?? []
+      if (charges.length === 0) continue
+      bills.set(card.id, {
+        cycle,
+        total: sumOf(charges),
+        purchases: groupTransactions(charges).length,
+        payment: payments.paymentOf(card, cycle.month),
+      })
+    }
   }
-  return bills
+
+  return {
+    bills,
+    isError: totals.isError || payments.isError,
+    refetch: () => {
+      totals.refetch()
+      payments.refetch()
+    },
+  }
 }
 
 export function useBillAlerts(cards: Card[]): BillAlert[] {
@@ -107,7 +151,7 @@ export function useBillAlerts(cards: Card[]): BillAlert[] {
     .map((card) => ({ card, cycle: openCycleOf(card, today) }))
     .filter(({ cycle }) => daysFromToday(cycle.closesOn) <= CLOSING_ALERT_DAYS)
   const openTotals = useBillTotals(closing.map(({ cycle }) => cycle.month))
-  const unpaid = useUnpaidBills(cards)
+  const closed = useClosedBills(cards)
   if (!openTotals.ready) return []
 
   const alertOf = (kind: BillAlert['kind'], card: Card, cycle: BillCycle, total: number): BillAlert => ({
@@ -120,8 +164,10 @@ export function useBillAlerts(cards: Card[]): BillAlert[] {
   })
 
   const due = cards.flatMap((card) => {
-    const bill = unpaid.get(card.id)
-    return bill && daysFromToday(bill.cycle.dueOn) <= DUE_ALERT_DAYS
+    const bill = closed.bills.get(card.id)
+    if (!bill || bill.payment) return []
+    const days = daysFromToday(bill.cycle.dueOn)
+    return days >= 0 && days <= DUE_ALERT_DAYS
       ? [alertOf('due', card, bill.cycle, bill.total)]
       : []
   })
@@ -159,6 +205,33 @@ export function useSetCardActive() {
   return useMutation({
     mutationFn: ({ id, active }: { id: string; active: boolean }) =>
       cardsApi.setCardActive(id, active),
+    onSuccess: invalidate,
+  })
+}
+
+interface BillPaymentTarget {
+  cardId: string
+  month: Month
+}
+
+function useInvalidatePayments() {
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: ['card-payments'] })
+}
+
+export function useSaveBillPayment() {
+  const invalidate = useInvalidatePayments()
+  return useMutation({
+    mutationFn: ({ cardId, month, input }: BillPaymentTarget & { input: BillPaymentInput }) =>
+      cardsApi.setPayment(cardId, month, input),
+    onSuccess: invalidate,
+  })
+}
+
+export function useRemoveBillPayment() {
+  const invalidate = useInvalidatePayments()
+  return useMutation({
+    mutationFn: ({ cardId, month }: BillPaymentTarget) => cardsApi.removePayment(cardId, month),
     onSuccess: invalidate,
   })
 }

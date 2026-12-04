@@ -172,8 +172,9 @@ Regras para não vazar dados entre contas:
   e nunca com movimento reduzido. Não registra nada no servidor. A folha usa portal: o cabeçalho é `sticky` com `z-20` e
   prenderia o modal abaixo da barra de baixo.
 - **Avisos de fatura** no Início (`BillAlerts`, `useBillAlerts`): fatura aberta que fecha em até 3 dias e fatura fechada
-  com compras que vence em até 5 dias. No plano família, só cartões da pessoa ou da família. Tocar leva a Cartões com o
-  cartão escolhido (`state.cardId`), que mostra também a fatura fechada a vencer (`useUnpaidBills`).
+  com compras, ainda não marcada como paga, que vence em até 5 dias. No plano família, só cartões da pessoa ou da
+  família. Tocar leva a Cartões com o cartão escolhido (`state.cardId`), que mostra também a última fatura fechada
+  (`useClosedBills`, ver "Fatura paga").
 - **Resumo do mês** (`MonthRecapCard`): do dia 1 ao 7, o mês anterior (entrou, saiu, sobrou, maior categoria, despesas
   contra o mês antes). Só aparece se o mês teve lançamentos.
 - **Preço de fundador**: `Application/Common/FounderPricing.cs` (R$ 10 individual, R$ 15 família) vale para família
@@ -225,6 +226,14 @@ Regras para não vazar dados entre contas:
 - Editar recalcula `ReferenceMonth` só se o cartão mudou ou se a data da ocorrência editada mudou.
 - "Atribuir a um cartão" (`POST /api/transactions/assign-card`) só grava o `CardId` e **mantém o mês**:
   serve para quem já lançava a compra no mês do pagamento.
+- **Fatura paga** (`CardBillPayment`, uma por cartão e mês da fatura): guarda só a data e o valor pago, e qualquer
+  integrante marca, como na edição de cartões. Pagar **não cria lançamento**: as compras já são as despesas. Valor menor
+  que o total é aceito e aparece como "faltou R$ X", sem levar o resto para a fatura seguinte. Rotas
+  `GET api/cards/payments?year&month`, `PUT` e `DELETE api/cards/{id}/payments/{ano}/{mês}` (mês de 1 a 12). Em
+  Cartões, a última fatura fechada (`useClosedBills`) fica visível até ser marcada ou até a próxima fechar: depois do
+  vencimento mostra "venceu há N dias" e "Já pagou?". O aviso de vencimento do Início some quando a fatura é marcada e
+  tem o botão "Já paguei"; fatura vencida não vira aviso no Início. A folha (`BillPaymentSheet`) é montada pela página,
+  não pela linha do aviso, para não desmontar quando o aviso some.
 - `features/cards/billing.ts` espelha a regra para a dica do formulário e o resumo de faturas. Mudou
   `CardBilling.cs`? Mude o espelho junto.
 - Tela de Cartões: carrossel de cartões estilizados (`CardFace`) com a fatura **aberta** de cada um (a fatura onde

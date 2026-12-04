@@ -4,36 +4,38 @@ import { QueryError } from '@/components/ui/QueryError'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { daysFromToday, formatDateShort, formatMoney, plural } from '@/lib/format'
 import { billShortLabel, closesInLabel, dueInLabel, lastPurchaseDay } from '../billing'
-import type { OpenBill } from '../hooks'
+import type { ClosedBill, OpenBill } from '../hooks'
 import type { Card } from '../types'
 
 interface CardDetailsProps {
   card: Card
   bill: OpenBill | undefined
-  unpaid: OpenBill | undefined
+  closed: ClosedBill | undefined
   owner: string | null
   loading: boolean
   failed: boolean
   onRetry: () => void
   onEdit: () => void
+  onPay: () => void
 }
 
 export function CardDetails({
   card,
   bill,
-  unpaid,
+  closed,
   owner,
   loading,
   failed,
   onRetry,
   onEdit,
+  onPay,
 }: CardDetailsProps) {
   return (
     <section
       aria-label={`Fatura aberta do ${card.name}`}
       className="rounded-2xl border border-border bg-surface p-5 shadow-card"
     >
-      {unpaid && <UnpaidBill bill={unpaid} />}
+      {closed && <ClosedBillBox bill={closed} onPay={onPay} />}
 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -74,22 +76,70 @@ export function CardDetails({
   )
 }
 
-function UnpaidBill({ bill }: { bill: OpenBill }) {
+const SMALL_ACTION_CLASS =
+  'flex-shrink-0 whitespace-nowrap rounded-[10px] border border-border-strong px-3 py-2 text-[12.5px] font-semibold text-text hover:bg-surface-2'
+
+function ClosedBillBox({ bill, onPay }: { bill: ClosedBill; onPay: () => void }) {
+  const { cycle, payment, total } = bill
+  const days = daysFromToday(cycle.dueOn)
+  const overdue = !payment && days < 0
+
   return (
-    <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-border-strong px-3.5 py-3">
-      <div className="min-w-0">
-        <div className="text-[12.5px] font-semibold text-text-2">
-          Fatura de {billShortLabel(bill.cycle.month)} · fechada
+    <div className="mb-5 rounded-xl border border-border-strong px-3.5 py-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[12.5px] font-semibold text-text-2">
+            Fatura de {billShortLabel(cycle.month)} · fechada
+          </div>
+          <div className="text-[18px] font-extrabold tracking-tight">{formatMoney(total)}</div>
         </div>
-        <div className="text-[18px] font-extrabold tracking-tight">{formatMoney(bill.total)}</div>
+        <div className="flex-shrink-0 text-right">
+          {payment ? (
+            <div className="flex items-center justify-end gap-1 text-[13px] font-semibold text-income">
+              <Icon name="check" size={15} />
+              Paga em {formatDateShort(payment.paidOn)}
+            </div>
+          ) : (
+            <div className={`text-[13px] font-semibold ${overdue ? 'text-expense' : 'text-text'}`}>
+              {dueInLabel(days)}
+            </div>
+          )}
+          <div className="text-[12.5px] text-text-3">
+            {days < 0 ? 'Venceu' : 'Vence'} {formatDateShort(cycle.dueOn)}
+          </div>
+        </div>
       </div>
-      <div className="flex-shrink-0 text-right">
-        <div className="text-[13px] font-semibold text-text">
-          {dueInLabel(daysFromToday(bill.cycle.dueOn))}
-        </div>
-        <div className="text-[12.5px] text-text-3">{formatDateShort(bill.cycle.dueOn)}</div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-3">
+        <span className="min-w-0 flex-1 text-[13px] text-text-2">
+          {payment ? (
+            <PaidSummary paid={payment.amount} total={total} />
+          ) : overdue ? (
+            'Já pagou?'
+          ) : (
+            'Pagou a fatura?'
+          )}
+        </span>
+        <button type="button" onClick={onPay} className={`ml-auto ${SMALL_ACTION_CLASS}`}>
+          {payment ? 'Alterar' : 'Marcar como paga'}
+        </button>
       </div>
     </div>
+  )
+}
+
+function PaidSummary({ paid, total }: { paid: number; total: number }) {
+  const missing = Math.round((total - paid) * 100) / 100
+  return (
+    <>
+      <span className="whitespace-nowrap">Pagou {formatMoney(paid)}</span>
+      {missing > 0 && (
+        <>
+          {' · '}
+          <span className="whitespace-nowrap">faltou {formatMoney(missing)}</span>
+        </>
+      )}
+    </>
   )
 }
 

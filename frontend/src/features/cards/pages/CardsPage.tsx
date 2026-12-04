@@ -7,10 +7,12 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/ToastProvider'
 import { getApiErrorMessage } from '@/lib/apiError'
 import { useHasFamily, useMembers } from '@/features/finance/hooks'
+import { BillPaymentSheet } from '../components/BillPaymentSheet'
+import type { BillToPay } from '../components/BillPaymentSheet'
 import { CardCarousel } from '../components/CardCarousel'
 import { CardDetails } from '../components/CardDetails'
 import { CardFormModal } from '../components/CardFormModal'
-import { useCards, useOpenBills, useSaveCard, useSetCardActive, useUnpaidBills } from '../hooks'
+import { useCards, useClosedBills, useOpenBills, useSaveCard, useSetCardActive } from '../hooks'
 import { cardFinish, nextCardColor } from '../palette'
 import type { Card, CardInput } from '../types'
 
@@ -28,6 +30,7 @@ export function CardsPage() {
   const saveCard = useSaveCard()
   const setActive = useSetCardActive()
   const [modal, setModal] = useState<{ editing: Card | null } | null>(null)
+  const [paying, setPaying] = useState<BillToPay | null>(null)
   const location = useLocation()
   const [selectedId, setSelectedId] = useState<string | null>(() => requestedCardId(location.state))
 
@@ -35,8 +38,9 @@ export function CardsPage() {
   const activeCards = cards.filter((card) => card.active)
   const archivedCards = cards.filter((card) => !card.active)
   const openBills = useOpenBills(activeCards)
-  const unpaidBills = useUnpaidBills(activeCards)
+  const closedBills = useClosedBills(activeCards)
   const selected = activeCards.find((card) => card.id === selectedId) ?? activeCards[0]
+  const selectedClosed = selected && closedBills.bills.get(selected.id)
 
   const ownerOf = (card: Card) =>
     hasFamily ? (members.find((member) => member.id === card.ownerId)?.name ?? 'Da família') : null
@@ -115,12 +119,16 @@ export function CardsPage() {
             <CardDetails
               card={selected}
               bill={openBills.bills.get(selected.id)}
-              unpaid={unpaidBills.get(selected.id)}
+              closed={selectedClosed}
               owner={ownerOf(selected)}
               loading={openBills.isLoading}
-              failed={openBills.isError}
-              onRetry={openBills.refetch}
+              failed={openBills.isError || closedBills.isError}
+              onRetry={() => {
+                openBills.refetch()
+                closedBills.refetch()
+              }}
               onEdit={() => setModal({ editing: selected })}
+              onPay={() => selectedClosed && setPaying({ card: selected, ...selectedClosed })}
             />
           </div>
         )
@@ -147,6 +155,8 @@ export function CardsPage() {
           onArchive={modal.editing?.active ? () => handleActive(modal.editing as Card, false) : undefined}
         />
       )}
+
+      {paying && <BillPaymentSheet bill={paying} onClose={() => setPaying(null)} />}
     </div>
   )
 }
