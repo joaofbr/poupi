@@ -19,6 +19,14 @@ export function preventIosFocusZoom(): void {
   }
 }
 
+const TABLET_SHORT_SIDE = 600
+
+export function keepPhonesInPortrait(): void {
+  if (Capacitor.isNativePlatform() || !window.matchMedia('(display-mode: standalone)').matches) return
+  if (Math.min(screen.width, screen.height) >= TABLET_SHORT_SIDE) return
+  screen.orientation?.lock?.('portrait').catch(() => undefined)
+}
+
 export function isRunningAsApp(): boolean {
   const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
   return (

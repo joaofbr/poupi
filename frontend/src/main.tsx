@@ -8,10 +8,11 @@ import App from './App.tsx'
 import { ThemeProvider } from '@/components/theme/ThemeProvider'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import { AuthProvider } from '@/features/auth/AuthContext'
-import { preventIosFocusZoom } from '@/features/install/platform'
+import { keepPhonesInPortrait, preventIosFocusZoom } from '@/features/install/platform'
 import { registerServiceWorker } from '@/features/install/registerServiceWorker'
 
 preventIosFocusZoom()
+keepPhonesInPortrait()
 registerServiceWorker()
 
 const queryClient = new QueryClient({

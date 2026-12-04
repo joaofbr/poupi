@@ -351,6 +351,10 @@ Regras para não vazar dados entre contas:
   1,5 s depois de entrar. Nenhum navegador instala sem o toque da pessoa: o máximo é essa folha.
 - Android: com `beforeinstallprompt`, a folha mostra "Instalar agora" (janela nativa, só pode ser chamada
   num toque); sem ele, o passo a passo pelo menu. iOS não tem instalação programática: sempre o passo a passo.
+- Orientação: o manifesto **não** fixa `orientation`, senão o tablet fica preso em pé. O app instalado em celular (lado
+  menor da tela abaixo de 600px) fica em pé por `keepPhonesInPortrait` (`screen.orientation.lock`); onde a trava não
+  existe (iOS), ele falha em silêncio e o aparelho gira. App já instalado só pega mudança do manifesto quando o Chrome
+  atualiza o ícone (até um dia) ou reinstalando.
 - `public/sw.js` existe só para o Chrome liberar a janela nativa (o critério exige service worker com
   `fetch`). Ele **não guarda o app em cache**: só intercepta navegação, vai sempre à rede e, sem internet,
   mostra `offline.html`. Não acrescente cache de assets sem estratégia de atualização: prende a versão
