@@ -174,8 +174,9 @@ Regras para não vazar dados entre contas:
   contra o mês antes). Só aparece se o mês teve lançamentos.
 - **Preço de fundador**: `Application/Common/FounderPricing.cs` (R$ 10 individual, R$ 15 família) vale para família
   ativa aprovada antes de `BillingStartsAt` (nulo enquanto não houver cobrança). Fica com a conta: cancelar a
-  assinatura e voltar mantém o preço. Sai em `GET /api/household` como `founder`. Só admins veem (`FounderCard` no Início depois do checklist, `FounderBadge` em "Mais"). Os Termos e as
-  Perguntas Frequentes do site citam os valores (`FOUNDER_PRICE` em `site/src/data/site.ts`): mudou um, mude os outros.
+  assinatura e voltar mantém o preço. Sai em `GET /api/household` como `founder`. Só admins veem (`FounderCard` no
+  Início depois do checklist, `FounderBadge` em "Mais"). Os Termos e as Perguntas Frequentes do site citam os valores
+  (`FOUNDER_PRICE` em `site/src/data/site.ts`): mudou um, mude os outros.
 - Dispensar aviso, resumo ou cartão de fundador fica no navegador (`lib/localPrefs.ts`, chaves `poupi.*`); a política de
   privacidade lista isso. Chaves novas usam o prefixo `poupi.`, não `lf.`.
 - **Métricas no Console** (`GET api/platform/metrics`): contas ativas que lançaram em 7 e 30 dias, lançamentos por semana
@@ -353,6 +354,9 @@ Regras para não vazar dados entre contas:
 
 ## Infra (planos grátis do Render e do Neon)
 
+- Endereços: site em `seupoupi.com.br` (Pages `poupi-site`), app em `app.seupoupi.com.br` (Pages `poupi`), API no
+  `onrender.com`. DNS na Cloudflare. `poupi.pages.dev` e `poupi-site.pages.dev` continuam no ar: não os tire do CORS
+  nem desligue, porque há ícones na tela inicial e links de e-mail antigos apontando para eles.
 - O Render grátis desliga a API depois de 15 minutos sem acesso; a primeira requisição depois disso levou 23 s
   (medido em 2026-11-25). O Worker `infra/keepalive` chama `GET /health` a cada 10 minutos das 6h à meia-noite de
   Brasília (`*/10 0-2,9-23 * * *` em UTC). Fora desse horário a API dorme de propósito: o Render dá 750 horas grátis

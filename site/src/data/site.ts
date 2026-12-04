@@ -1,4 +1,4 @@
-export const APP_URL = 'https://poupi.pages.dev'
+export const APP_URL = 'https://app.seupoupi.com.br'
 
 export const LINKS = {
   register: `${APP_URL}/register`,
