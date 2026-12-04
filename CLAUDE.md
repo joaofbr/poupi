@@ -414,7 +414,8 @@ Regras para não vazar dados entre contas:
   menos de 1 s; deixe-o dormir.
 - O mesmo Worker chama a rotina de avisos às 9h de Brasília (ver "Avisos por e-mail"), dentro da janela em que a API
   está acordada. O segredo `JOB_KEY` do Worker (`npx wrangler@4 secret put JOB_KEY`) tem que ser igual a
-  `Notifications__JobKey` no Render.
+  `Notifications__JobKey` no Render. Os logs do Worker ficam guardados por 3 dias (`[observability]` no
+  `wrangler.toml`, em Observability no painel); a rotina deixa a linha "avisos do dia: 200 {…}" com as contagens.
 - Publicar ou mudar o Worker: `cd infra/keepalive && npx wrangler@4 deploy` (pede `npx wrangler@4 login` na primeira
   vez). Teste local: `npx wrangler@4 dev --test-scheduled` e `curl "http://127.0.0.1:8787/__scheduled?cron=*/10+*+*+*+*"`.
 

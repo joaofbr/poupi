@@ -10,3 +10,6 @@ DAILY_EMAILS_URL = "https://localfinance-api.onrender.com/api/jobs/daily-emails"
 
 [triggers]
 crons = ["*/10 0-2,9-23 * * *", "0 12 * * *"]
+
+[observability]
+enabled = true
