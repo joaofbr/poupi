@@ -10,6 +10,7 @@ public record TransactionDto(
     string MemberId,
     string Description,
     string? CardId,
+    DateTime CreatedAt,
     string? SeriesId = null,
     string? SeriesKind = null,
     int? SeriesIndex = null,

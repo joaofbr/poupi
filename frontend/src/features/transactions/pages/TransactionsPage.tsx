@@ -30,12 +30,15 @@ import { getMonthlySummary } from '@/features/finance/selectors'
 import {
   groupTransactions,
   shareOf,
+  sortEntries,
 } from '@/features/finance/transactionEntries'
+import type { TransactionOrder } from '@/features/finance/transactionEntries'
 
 export function TransactionsPage() {
   const { year, month, label } = usePeriod()
   const { openNew, openEdit, requestDelete } = useTransactionSheet()
   const [filters, setFilters] = useState<TransactionFilters>(DEFAULT_FILTERS)
+  const [order, setOrder] = useState<TransactionOrder>('date')
   const [assigning, setAssigning] = useState(false)
 
   const transactionsQuery = useMonthlyTransactions(year, month)
@@ -62,7 +65,7 @@ export function TransactionsPage() {
     ({ transaction: t }) => t.type === 'expense' && !t.cardId,
   )
 
-  const rows = entries
+  const filteredRows = entries
     .filter(({ transaction: t, memberIds }) => {
       if (filters.type !== 'all' && t.type !== filters.type) return false
       if (filters.categoryId !== 'all' && t.categoryId !== filters.categoryId)
@@ -78,6 +81,7 @@ export function TransactionsPage() {
           ? entry.total
           : shareOf(entry, filters.memberId),
     }))
+  const rows = sortEntries(filteredRows, order)
   const summary = getMonthlySummary(
     rows.map(({ entry, amount }) => ({ type: entry.transaction.type, amount })),
   )
@@ -108,6 +112,8 @@ export function TransactionsPage() {
       <FilterBar
         filters={filters}
         onChange={setFilters}
+        order={order}
+        onOrderChange={setOrder}
         categories={categories}
         members={members}
         cards={cards}

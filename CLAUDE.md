@@ -138,6 +138,10 @@ Regras para não vazar dados entre contas:
   (`shareOf`).
 - A data padrão do novo lançamento segue o mês selecionado (`defaultDateInPeriod`); datas locais,
   nunca `toISOString()` (que usa UTC e vira o dia à noite no Brasil).
+- **Data de registro**: `createdAt` (UTC, com `Z`) é quando a linha foi gravada; `Date` é a data escolhida. A entrada
+  agrupada usa o `createdAt` mais antigo das partes (editar a divisão cria partes novas). Serve para filtrar e ordenar
+  (Transações tem a ordem "Últimos lançados", `sortEntries`, dentro do mês escolhido), **não** para rótulo: o usuário
+  recusou mostrar "registrado em" na lista e na edição. Quem registrou não é guardado: `UserId` é de quem é o lançamento.
 
 ## Onboarding (primeiro acesso)
 

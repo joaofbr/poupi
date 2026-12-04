@@ -6,10 +6,13 @@ import type { Card } from '@/features/cards/types'
 import type { Category, Member } from '../types'
 import { DEFAULT_FILTERS, NO_CARD, hasActiveFilters } from '../transactionFilters'
 import type { TransactionFilters } from '../transactionFilters'
+import type { TransactionOrder } from '../transactionEntries'
 
 interface FilterBarProps {
   filters: TransactionFilters
   onChange: (filters: TransactionFilters) => void
+  order: TransactionOrder
+  onOrderChange: (order: TransactionOrder) => void
   categories: Category[]
   members: Member[]
   cards: Card[]
@@ -21,6 +24,8 @@ const fieldClass = 'sm:w-auto'
 export function FilterBar({
   filters,
   onChange,
+  order,
+  onOrderChange,
   categories,
   members,
   cards,
@@ -114,6 +119,23 @@ export function FilterBar({
       ),
     })
   }
+
+  controls.push({
+    key: 'order',
+    render: (span) => (
+      <Select
+        compact
+        aria-label="Ordem"
+        value={order}
+        highlighted={order !== 'date'}
+        onChange={(e) => onOrderChange(e.target.value as TransactionOrder)}
+        className={`${fieldClass} ${span}`}
+      >
+        <option value="date">Ordem: por data</option>
+        <option value="registered">Últimos lançados</option>
+      </Select>
+    ),
+  })
 
   if (hasActiveFilters(filters)) {
     controls.push({

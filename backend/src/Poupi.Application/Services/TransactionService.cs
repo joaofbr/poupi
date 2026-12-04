@@ -409,6 +409,7 @@ public class TransactionService(
         transaction.UserId.ToString(),
         transaction.Description,
         transaction.CardId?.ToString(),
+        DateTime.SpecifyKind(transaction.CreatedAt, DateTimeKind.Utc),
         transaction.SeriesId?.ToString(),
         transaction.SeriesKind?.ToDto(),
         transaction.SeriesIndex,

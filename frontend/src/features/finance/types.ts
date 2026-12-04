@@ -30,6 +30,7 @@ export interface Transaction {
   memberId: string
   description: string
   cardId: string | null
+  createdAt: string
   seriesId?: string | null
   seriesKind?: SeriesKind | null
   seriesIndex?: number | null
