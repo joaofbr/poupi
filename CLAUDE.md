@@ -73,6 +73,8 @@ Regras para não vazar dados entre contas:
   "De quem é", avatares, filtro e relatório por integrante. Use esse hook, não contagem de membros.
 - A navegação usa o campo `plan` de `navConfig.ts`: "Integrantes" no plano família, "Modo família"
   (página de ativação) no individual.
+- Barra de baixo do celular: Início, Transações, Cartões e Mais (Relatórios abre a lista de "Mais"). "Mais" fica aceso
+  em qualquer página que só existe dentro dele. Mudou a barra? Ajuste o texto do passo `menu` do tour (`guide.ts`).
 
 ## Aprovação de contas e Console
 
@@ -83,6 +85,8 @@ Regras para não vazar dados entre contas:
   `Platform__DeveloperEmails__0`). Eles recebem o papel `Developer` no token e veem o **Console**
   (`/console`, rotas `api/platform/*`). Cadastro com e-mail de desenvolvedor já nasce ativo: só liste
   e-mails que você controla.
+- Como o papel sai do e-mail, nenhuma troca de e-mail pode cruzar essa fronteira (`PlatformOptions.EnsureSameAccess`):
+  conta comum não vira e-mail de desenvolvedor, nem o contrário. Toda rota nova que troque e-mail chama essa trava.
 - **Excluir conta** (Console, `POST api/platform/accounts/{id}/delete`) apaga a família inteira com
   `HouseholdRepository.DeleteWithDataAsync`, sem e-mail; não vale para a própria conta. Nunca apague direto da tabela
   `Users`: a família fica órfã (aparece no Console como "Conta sem integrantes") e ainda precisa ser excluída.
@@ -103,6 +107,8 @@ Regras para não vazar dados entre contas:
   desativado nem excluído (`MemberService.EnsureAnotherAdminAsync`).
 - Integrante com lançamentos não pode ser excluído, só desativado, para preservar o histórico.
 - `POST /api/members` envia e-mail e usa o limite de taxa `Email`.
+- Na tela, a linha do integrante abre o formulário; reenviar convite, desativar/reativar e excluir ficam dentro dele.
+  O mesmo vale para inativar categoria.
 
 ## Convites e senha
 
@@ -115,8 +121,10 @@ Regras para não vazar dados entre contas:
   - Liberar um convite (`MemberInviteService.ReleasePendingAsync`): sem lançamentos, o usuário é
     apagado; com lançamentos, fica inativo e o e-mail vira um marcador (`ReleasedInvite`), para o
     histórico continuar de pé. Quem recusou não pode ser reativado nem editado.
-- Só a própria pessoa troca o e-mail de uma conta já ativada. Trocar o e-mail de um convite pendente
-  invalida o link anterior e reenvia o convite.
+- Só a própria pessoa troca o e-mail de uma conta já ativada, e só pelo Perfil (`PUT api/auth/me`, "Seus dados"),
+  confirmando a senha. A troca invalida links de senha pendentes, não derruba a sessão e não verifica o endereço novo
+  (como o cadastro). Nome se troca ali sem senha. Em Integrantes, o próprio e-mail fica travado. Trocar o e-mail de um
+  convite pendente invalida o link anterior e reenvia o convite.
 - Definir ou redefinir a senha encerra todas as sessões abertas (revoga os refresh tokens).
 - **Política de senha** (`Application/Common/PasswordPolicy.cs`, a trava de verdade): 8 a 128 caracteres,
   1 letra maiúscula e 1 caractere especial (qualquer coisa que não seja letra, dígito ou espaço). Vale no
@@ -170,7 +178,8 @@ Regras para não vazar dados entre contas:
 - **Indicar** (`features/share`): botão no cabeçalho e item em "Mais". No celular abre a folha de compartilhar do sistema;
   no computador ou sem `navigator.share` (Capacitor), a `ShareSheet` com WhatsApp (`wa.me`) e "Copiar mensagem". O link é
   `env.siteUrl`. Brilha (`data-shine`) até o primeiro compartilhamento (`poupi.shared-at`), nunca com boas-vindas pendentes
-  e nunca com movimento reduzido. Não registra nada no servidor. A folha usa portal: o cabeçalho é `sticky` com `z-20` e
+  e nunca com movimento reduzido. Antes de compartilhar é verde-claro com borda, não verde cheio: o verde cheio fica para
+  as ações principais da tela. Depois, neutro. Não registra nada no servidor. A folha usa portal: o cabeçalho é `sticky` com `z-20` e
   prenderia o modal abaixo da barra de baixo.
 - **Avisos de fatura** no Início (`BillAlerts`, `useBillAlerts`): fatura aberta que fecha em até 3 dias e fatura fechada
   com compras, ainda não marcada como paga, que vence em até 5 dias. No plano família, só cartões da pessoa ou da
@@ -330,6 +339,9 @@ Regras para não vazar dados entre contas:
   zoom ao focar campo com letra menor que 16px. Só no iOS: lá o zoom com dois dedos continua funcionando;
   no Android isso o bloquearia.
 - Toda tela que carrega dados trata erro com `QueryError` ("Tentar de novo"), em vez de parecer vazia.
+- Ordem do Início: Lançar rápido, saldo/receitas/despesas, avisos de fatura, primeiros passos, resumo do mês, fundador,
+  gráfico e últimas transações. Os números do mês vêm antes dos cartões de incentivo para ficar na primeira tela.
+- Filtros de Transações no celular: só "Filtros" (com o número de filtros ativos) e a ordem; o resto abre ao tocar.
 - Telas de entrada (login, cadastro, senha) usam `AuthLayout`: à esquerda a `AuthShowcase` (título + celular
   com o app de demonstração, sempre claro via `data-theme="light"`, e o mês atual), à direita o formulário.
   O botão principal delas é `variant="strong"` (tokens `--cta`/`--cta-fg`: verde-tinta no claro, verde no escuro).
@@ -391,10 +403,14 @@ Regras para não vazar dados entre contas:
 - A tela do app é desenhada em 390×844 e escalada por `--k` (largura da tela ÷ 390). Sem JS, `--k` sai de `--pw-n`.
 - Páginas legais: `/termos/` e `/privacidade/` (layout `src/layouts/Legal.astro`). O texto descreve o que o app faz
   de verdade (dados guardados, validade de sessão e convites, provedores Render, Neon, Cloudflare e Brevo, nenhum
-  cookie nem serviço de terceiros no navegador). Mudou algo disso no app? Atualize a política e a data `LEGAL_UPDATED`
+  cookie). Mudou algo disso no app? Atualize a política e a data `LEGAL_UPDATED`
   em `src/data/site.ts`. O cadastro e o aceite de convite no app linkam as duas páginas (`LegalConsent`, `env.siteUrl`).
-- O app serve a própria fonte (`@fontsource-variable/inter`); não volte a carregar fonte de CDN, porque a política
-  afirma que nada no navegador fala com terceiros.
+- O único script de fora é o **Web Analytics da Cloudflare**, ligado no painel para a zona `seupoupi.com.br` (site e
+  app): a Cloudflare injeta `static.cloudflareinsights.com/beacon.min.js` no HTML e ele envia para `/cdn-cgi/rum` do
+  próprio domínio a página sem a query, navegador, sistema e tempos; sem cookie nem armazenamento. O usuário decidiu
+  mantê-lo em 2026-12-04, e a política descreve isso ("Estatísticas de visita" e "Cookies e navegador"). O CSP do app
+  libera só esse host em `script-src`. Fora isso, o app serve a própria fonte (`@fontsource-variable/inter`); não
+  carregue fonte, script ou estilo de CDN sem pôr na política.
 - Ainda não há CNPJ nem redes sociais: o rodapé não mostra esses itens. O e-mail de contato (`CONTACT_EMAIL`,
   `contato@seupoupi.com.br`, encaminhado pelo Email Routing da Cloudflare) e o nome do responsável (`OWNER_NAME`, ainda
   `null`) ficam em `src/data/site.ts`.
@@ -452,7 +468,7 @@ Regras para não vazar dados entre contas:
   - Cabeçalhos do app em `frontend/public/_headers` (Cloudflare Pages): CSP sem `unsafe-inline`,
     `frame-ancestors 'none'`, HSTS e `nosniff`. O `connect-src` lista o endereço da API: mudou o host da API
     (`VITE_API_URL`), mude ali junto, senão o app para de falar com ela. Nada de `<script>` ou `<style>` inline no
-    `index.html`; o `style={...}` do React passa.
+    `index.html`; o `style={...}` do React passa. `script-src` libera só `static.cloudflareinsights.com` (Web Analytics).
   - CORS com `SetPreflightMaxAge` de 2 horas, e o preflight fica fora do limite global. Antes, cada chamada
     autenticada gastava duas vezes da cota de 150 por minuto, que uma família atrás do mesmo roteador divide.
   - `System.Security.Cryptography.Pkcs` fixado em 10.0.15 no `Poupi.Infrastructure.csproj` (a 10.0.0, que vinha

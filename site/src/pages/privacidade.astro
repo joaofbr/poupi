@@ -43,6 +43,10 @@ const purposes = [
     basis: 'Legítimo interesse (art. 7º, IX)',
   },
   {
+    what: 'Contar visitas e medir a velocidade do site e do app, em números gerais, sem identificar ninguém.',
+    basis: 'Legítimo interesse (art. 7º, IX)',
+  },
+  {
     what: 'Cumprir obrigações legais, atender autoridades e nos defender em processos.',
     basis: 'Obrigação legal e exercício regular de direitos (art. 7º, II e VI)',
   },
@@ -111,6 +115,11 @@ const purposes = [
       <li>
         <strong>Sessão e segurança:</strong> os códigos da sua sessão e o endereço IP de cada acesso, usado na hora para limitar
         tentativas e bloquear abusos. Os provedores de hospedagem também mantêm registros técnicos de acesso, por pouco tempo.
+      </li>
+      <li>
+        <strong>Estatísticas de visita:</strong> o endereço da página aberta (sem o que vem depois do “?”), o navegador, o
+        sistema do aparelho e o tempo de carregamento. Servem para contar visitas e ver se as páginas abrem rápido, sem
+        identificar você (veja <a href="#navegador">Cookies e navegador</a>).
       </li>
     </ul>
     <p>
@@ -193,8 +202,8 @@ const purposes = [
       <li><strong>Render</strong>: hospedagem do servidor do app.</li>
       <li><strong>Neon</strong>: banco de dados.</li>
       <li>
-        <strong>Cloudflare</strong>: hospedagem deste site e das telas do app, e encaminhamento dos e-mails que você manda para o
-        nosso contato.
+        <strong>Cloudflare</strong>: hospedagem deste site e das telas do app, estatísticas de visita (Web Analytics) e
+        encaminhamento dos e-mails que você manda para o nosso contato.
       </li>
       <li><strong>Google</strong> (Gmail): caixa onde recebemos esses e-mails.</li>
       <li><strong>Brevo</strong>: envio dos e-mails da conta e dos avisos.</li>
@@ -265,7 +274,7 @@ const purposes = [
       <li>oposição a um tratamento que você considere irregular.</li>
     </ul>
     <p>
-      A senha você mesmo troca no perfil do app. Para corrigir nome ou e-mail, ou para qualquer outro pedido, escreva
+      A senha, o nome e o e-mail você mesmo troca no Perfil do app. Para qualquer outro pedido, escreva
       para <Contact /> a partir do e-mail da sua conta, para confirmarmos que o pedido é seu. Respondemos em até 15 dias. Se não ficar satisfeito, você pode reclamar à
       ANPD, em <a href="https://www.gov.br/anpd" rel="noopener">gov.br/anpd</a>.
     </p>
@@ -274,8 +283,12 @@ const purposes = [
   <section id="navegador">
     <h2>Cookies e navegador</h2>
     <p>
-      Este site e o app não usam cookies nem ferramentas de análise ou de publicidade, e as fontes dos dois são servidas por
-      nós mesmos.
+      Este site e o app não usam cookies nem ferramentas de publicidade, e as fontes dos dois são servidas por nós mesmos.
+    </p>
+    <p>
+      Para contar visitas, usamos o <strong>Web Analytics da Cloudflare</strong>, a mesma empresa que hospeda as páginas. Ele
+      carrega um pequeno programa da Cloudflare e envia as <a href="#dados">estatísticas de visita</a> sem cookies, sem guardar
+      nada no seu navegador e sem identificar você. Vemos só números gerais, como quantas visitas cada página teve.
     </p>
     <p>O app guarda no seu navegador só o necessário para funcionar e para lembrar das suas escolhas:</p>
     <ul>
