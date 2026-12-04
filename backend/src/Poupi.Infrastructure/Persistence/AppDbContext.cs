@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<CardBillPayment> CardBillPayments => Set<CardBillPayment>();
     public DbSet<PasswordSetupToken> PasswordSetupTokens => Set<PasswordSetupToken>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<NotificationDispatch> NotificationDispatches => Set<NotificationDispatch>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -75,6 +76,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasOne<Card>()
                 .WithMany()
                 .HasForeignKey(p => p.CardId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<NotificationDispatch>(entity =>
+        {
+            entity.Property(d => d.Kind).HasConversion<string>().HasMaxLength(12);
+            entity.Property(d => d.Key).HasMaxLength(120);
+            entity.HasIndex(d => new { d.UserId, d.Key }).IsUnique();
+            entity.HasIndex(d => d.SentOn);
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

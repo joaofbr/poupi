@@ -16,11 +16,13 @@ import { ConsolePage } from '@/features/platform/pages/ConsolePage'
 import { ReportsPage } from '@/features/reports/pages/ReportsPage'
 import { ProfilePage } from '@/features/profile/pages/ProfilePage'
 import { MorePage } from '@/features/more/pages/MorePage'
+import { UnsubscribePage } from '@/features/notifications/pages/UnsubscribePage'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/definir-senha" element={<SetPasswordPage />} />
+      <Route path="/parar-aviso" element={<UnsubscribePage />} />
 
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<LoginPage />} />

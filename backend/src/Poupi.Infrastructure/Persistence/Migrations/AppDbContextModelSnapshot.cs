@@ -169,6 +169,41 @@ namespace Poupi.Infrastructure.Persistence.Migrations
                     b.ToTable("Households");
                 });
 
+            modelBuilder.Entity("Poupi.Domain.Entities.NotificationDispatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<DateOnly>("SentOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SentOn");
+
+                    b.HasIndex("UserId", "Key")
+                        .IsUnique();
+
+                    b.ToTable("NotificationDispatches");
+                });
+
             modelBuilder.Entity("Poupi.Domain.Entities.PasswordSetupToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -346,6 +381,15 @@ namespace Poupi.Infrastructure.Persistence.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<bool>("NotifyBills")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotifyMonthRecap")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotifyReminder")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasMaxLength(300)
@@ -404,6 +448,15 @@ namespace Poupi.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("HouseholdId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Poupi.Domain.Entities.NotificationDispatch", b =>
+                {
+                    b.HasOne("Poupi.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

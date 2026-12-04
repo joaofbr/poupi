@@ -9,6 +9,7 @@ const sections = [
   { id: 'encarregado', label: 'Encarregado e canal de contato' },
   { id: 'dados', label: 'Quais dados tratamos' },
   { id: 'finalidades', label: 'Para que usamos' },
+  { id: 'avisos', label: 'Avisos por e-mail' },
   { id: 'familia', label: 'Dados dentro da família' },
   { id: 'compartilhamento', label: 'Com quem compartilhamos' },
   { id: 'transferencia', label: 'Transferência internacional' },
@@ -28,6 +29,10 @@ const purposes = [
   {
     what: 'Analisar e liberar cadastros do beta e enviar os e-mails da conta: liberação, recusa, convite e troca de senha.',
     basis: 'Execução do contrato e procedimentos preliminares a ele (art. 7º, V)',
+  },
+  {
+    what: 'Enviar avisos por e-mail: fatura do cartão perto de fechar ou de vencer, resumo do mês e lembrete de lançar.',
+    basis: 'Legítimo interesse (art. 7º, IX), com a opção de desligar cada aviso a qualquer momento',
   },
   {
     what: 'Enviar o convite para quem um administrador indicou no plano família.',
@@ -56,6 +61,7 @@ const purposes = [
       <li>Guardamos só o necessário para o app funcionar: o seu cadastro e o que você lança.</li>
       <li>Não pedimos senha de banco, CPF nem dados bancários. Não vendemos dados e não mostramos anúncios.</li>
       <li>No plano família, o que é lançado na família fica visível para os integrantes dela.</li>
+      <li>Os avisos por e-mail nunca mostram valores, e você desliga cada um quando quiser.</li>
       <li>Você pode pedir acesso, correção, cópia ou exclusão dos seus dados quando quiser.</li>
     </ul>
   </section>
@@ -99,6 +105,10 @@ const purposes = [
         <strong>Uso do app:</strong> marcações do primeiro acesso, como se você já viu as boas-vindas, para não repetir telas.
       </li>
       <li>
+        <strong>Avisos por e-mail:</strong> quais avisos você deixou ligados e um registro de cada aviso enviado (qual aviso,
+        para quem e em que dia).
+      </li>
+      <li>
         <strong>Sessão e segurança:</strong> os códigos da sua sessão e o endereço IP de cada acesso, usado na hora para limitar
         tentativas e bloquear abusos. Os provedores de hospedagem também mantêm registros técnicos de acesso, por pouco tempo.
       </li>
@@ -132,6 +142,35 @@ const purposes = [
     </p>
   </section>
 
+  <section id="avisos">
+    <h2>Avisos por e-mail</h2>
+    <p>Além dos e-mails da conta, o Poupi manda três avisos. Eles já vêm ligados:</p>
+    <ul>
+      <li>
+        <strong>Fatura do cartão:</strong> um dia antes de a fatura fechar e três dias antes de vencer, só quando ela tem compras
+        e ainda não foi marcada como paga. No plano família, o aviso de um cartão da família vai para todos os integrantes, e o
+        de um cartão com dono vai só para o dono.
+      </li>
+      <li><strong>Resumo do mês:</strong> no começo do mês, se o mês anterior teve lançamentos.</li>
+      <li>
+        <strong>Lembrete de lançar:</strong> depois de 5 dias sem você lançar nada, no máximo uma vez por semana. Depois de três
+        lembretes sem nenhum lançamento, ele para.
+      </li>
+    </ul>
+    <p>
+      Os avisos levam o seu primeiro nome, o nome dos cartões e datas. <strong>Nunca mostram valores</strong>: totais e compras
+      você vê no app. Cada pessoa recebe no máximo um aviso por dia.
+    </p>
+    <p>
+      Você desliga cada aviso no Perfil do app ou pelo link “Não quero mais receber este aviso”, no fim de cada e-mail, que
+      funciona sem entrar na conta. O botão de cancelar inscrição que alguns programas de e-mail mostram faz o mesmo.
+    </p>
+    <p>
+      O registro de avisos enviados serve para não mandar o mesmo aviso duas vezes e para respeitar esses limites. Ele não
+      guarda o conteúdo do e-mail.
+    </p>
+  </section>
+
   <section id="familia">
     <h2>Dados dentro da família</h2>
     <p>
@@ -158,7 +197,7 @@ const purposes = [
         nosso contato.
       </li>
       <li><strong>Google</strong> (Gmail): caixa onde recebemos esses e-mails.</li>
-      <li><strong>Brevo</strong>: envio dos e-mails da conta.</li>
+      <li><strong>Brevo</strong>: envio dos e-mails da conta e dos avisos.</li>
     </ul>
     <p>Também podemos compartilhar dados quando a lei exigir ou por ordem de autoridade competente.</p>
   </section>
@@ -175,7 +214,7 @@ const purposes = [
   <section id="retencao">
     <h2>Por quanto tempo guardamos</h2>
     <ul>
-      <li><strong>Conta ativa:</strong> enquanto ela existir.</li>
+      <li><strong>Conta ativa:</strong> enquanto ela existir. O registro de avisos enviados também, e sai junto com a conta.</li>
       <li><strong>Cadastro recusado no beta:</strong> apagado na hora, com tudo o que estava ligado a ele.</li>
       <li>
         <strong>Convite não aceito:</strong> quando é recusado ou liberado, o cadastro do convidado é apagado. Se já houver

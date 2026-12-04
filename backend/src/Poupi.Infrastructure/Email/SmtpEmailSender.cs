@@ -25,6 +25,13 @@ public class SmtpEmailSender(
             HtmlBody = message.HtmlBody,
             TextBody = message.TextBody,
         }.ToMessageBody();
+        if (message.UnsubscribeUrl is not null)
+        {
+            foreach (var (name, value) in UnsubscribeHeaders.For(message.UnsubscribeUrl))
+            {
+                mail.Headers.Add(name, value);
+            }
+        }
 
         using var client = new SmtpClient { Timeout = 20000 };
         await client.ConnectAsync(

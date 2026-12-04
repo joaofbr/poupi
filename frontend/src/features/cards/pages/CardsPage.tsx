@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { QueryError } from '@/components/ui/QueryError'
@@ -32,7 +32,10 @@ export function CardsPage() {
   const [modal, setModal] = useState<{ editing: Card | null } | null>(null)
   const [paying, setPaying] = useState<BillToPay | null>(null)
   const location = useLocation()
-  const [selectedId, setSelectedId] = useState<string | null>(() => requestedCardId(location.state))
+  const [searchParams] = useSearchParams()
+  const [selectedId, setSelectedId] = useState<string | null>(
+    () => requestedCardId(location.state) ?? searchParams.get('cartao'),
+  )
 
   const cards = cardsQuery.data ?? []
   const activeCards = cards.filter((card) => card.active)

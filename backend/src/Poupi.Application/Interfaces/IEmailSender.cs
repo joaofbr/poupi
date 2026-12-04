@@ -5,7 +5,8 @@ public record EmailMessage(
     string ToName,
     string Subject,
     string HtmlBody,
-    string TextBody);
+    string TextBody,
+    string? UnsubscribeUrl = null);
 
 public interface IEmailSender
 {

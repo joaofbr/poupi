@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { returnPathFrom } from '@/routes/returnPath'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
 import { FormAlert } from '@/components/ui/FormAlert'
@@ -14,6 +15,7 @@ import { AuthLayout } from '../components/AuthLayout'
 export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [submitError, setSubmitError] = useState<{
     message: string
     tone: 'error' | 'info'
@@ -32,7 +34,7 @@ export function LoginPage() {
     setSubmitError(null)
     try {
       await login(values)
-      navigate('/', { replace: true })
+      navigate(returnPathFrom(location.state), { replace: true })
     } catch (error) {
       setSubmitError({
         message: getApiErrorMessage(error, 'E-mail ou senha inválidos.'),

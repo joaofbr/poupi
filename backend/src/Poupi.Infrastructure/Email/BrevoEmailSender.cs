@@ -24,7 +24,8 @@ public class BrevoEmailSender(
             [new BrevoContact(message.ToEmail, message.ToName)],
             message.Subject,
             message.HtmlBody,
-            message.TextBody);
+            message.TextBody,
+            message.UnsubscribeUrl is null ? null : UnsubscribeHeaders.For(message.UnsubscribeUrl));
 
         using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint)
         {
@@ -70,7 +71,9 @@ public class BrevoEmailSender(
         [property: JsonPropertyName("to")] BrevoContact[] To,
         [property: JsonPropertyName("subject")] string Subject,
         [property: JsonPropertyName("htmlContent")] string HtmlContent,
-        [property: JsonPropertyName("textContent")] string TextContent);
+        [property: JsonPropertyName("textContent")] string TextContent,
+        [property: JsonPropertyName("headers"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        Dictionary<string, string>? Headers);
 
     private record BrevoContact(
         [property: JsonPropertyName("email")] string Email,

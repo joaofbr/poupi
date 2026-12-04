@@ -188,8 +188,41 @@ Regras para não vazar dados entre contas:
 - **Métricas no Console** (`GET api/platform/metrics`): contas ativas que lançaram em 7 e 30 dias, lançamentos por semana
   (8 semanas, segunda a domingo, horário de Brasília) e quantas contas aprovadas em cada um dos 3 últimos meses lançaram
   no mês seguinte. Um lançamento dividido ou repetido conta uma vez (`SeriesId ?? Id`). Só números agregados.
-- E-mails de aviso, resumo e lembrete (rodada 2) dependem do domínio autenticado no Brevo e não mostram valores.
-  "Indique e ganhe" só entra junto com a cobrança.
+- Os e-mails de fatura, resumo e lembrete estão em "Avisos por e-mail". "Indique e ganhe" só entra junto com a cobrança.
+
+## Avisos por e-mail
+
+- Três avisos (`NotificationKind`): fatura (`BillAlert`), resumo do mês (`MonthRecap`) e lembrete de lançar (`Reminder`).
+  A preferência é por pessoa (`User.NotifyBills`, `NotifyMonthRecap`, `NotifyReminder`), ligada por padrão; a migration
+  `EmailNotifications` ligou para quem já existia. No app: "Avisos por e-mail" no Perfil (`EmailPreferences`), rotas
+  `GET api/notifications/preferences` e `PUT .../preferences/{bills|month-recap|reminder}`.
+- Quem dispara é o Worker `infra/keepalive` às 9h de Brasília (`0 12 * * *`): `POST api/jobs/daily-emails` com o
+  cabeçalho `X-Job-Key` igual a `Notifications:JobKey`. Sem chave configurada a rota responde 404; chave errada, 401.
+  O Worker tenta de novo uma vez, 60 s depois, em erro 5xx ou de rede.
+- Regras (`DailyEmailService`):
+  - Fatura: 1 dia antes do fechamento da fatura aberta e de 0 a 3 dias antes do vencimento (da aberta ou da anterior),
+    só fatura com compras e, no vencimento, ainda não marcada como paga. Várias faturas vão num e-mail só. No plano
+    família, cartão da família avisa todos e cartão com dono só o dono (a mesma regra de `useBillAlerts`).
+  - Resumo: do dia 1 ao 7, sobre o mês anterior, se a família lançou nele.
+  - Lembrete: por pessoa, depois de 5 dias sem ela lançar (contados do último lançamento dela, do cadastro ou da
+    aprovação), no máximo 1 por semana, e para depois de 3 lembretes sem lançamento novo.
+  - No máximo 1 e-mail por pessoa por dia, com prioridade fatura > resumo > lembrete; o resto sai no dia seguinte.
+    `Notifications:DailyLimit` (250, abaixo dos 300 por dia do Brevo grátis) segura o total; o excedente também fica
+    para o dia seguinte.
+- `NotificationDispatches` registra cada envio, gravado depois que o e-mail sai, com `Key` única por pessoa
+  (`bill-closing:{cartão}:{mês}`, `bill-due:...`, `recap:{mês}`, `reminder:{dia}`). É o que impede repetir aviso: rodar a
+  rotina de novo no mesmo dia não manda nada. Em teste que recua as datas do registro, recue também a `Key` do lembrete.
+- `NotificationRepository` atravessa as famílias de propósito (como o Console) e só serve à rotina. Não use em fluxo de
+  usuário.
+- Os e-mails (`NotificationEmails`, montados com `EmailTemplate`) **nunca mostram valores**: só o primeiro nome, o nome do
+  cartão e datas. O botão de todos os e-mails é `#047857`.
+- Descadastro sem login: cada aviso leva `/parar-aviso?token=` (pergunta antes de desligar e tem "Desfazer") e os
+  cabeçalhos `List-Unsubscribe` e `List-Unsubscribe-Post` (um toque, `POST api/notifications/one-click`, que aponta para
+  `Notifications:ApiBaseUrl`). O token (`NotificationTokens`) é usuário + aviso assinados com HMAC derivado da
+  `Jwt:Key`: não expira, e trocar a `Jwt:Key` invalida os links já enviados.
+- Destinos dos botões: `/cards?cartao={id}` abre o cartão; `/?lancar` foca o "Lançar rápido"; o resumo leva ao Início.
+  Página protegida sem sessão manda ao login e volta a ela depois (`routes/returnPath.ts`, só caminho interno).
+- Mudou o que os avisos fazem ou o que levam? Atualize a seção "Avisos por e-mail" da política de privacidade.
 
 ## Lançamento rápido (texto livre)
 
@@ -379,6 +412,9 @@ Regras para não vazar dados entre contas:
 - O ping tem que ser no `/health`, que **não toca o banco**. Um ping que consultasse o banco manteria o Neon acordado
   e gastaria os 100 CU-horas grátis no meio do mês, suspendendo o banco. O Neon dorme depois de 5 minutos e acorda em
   menos de 1 s; deixe-o dormir.
+- O mesmo Worker chama a rotina de avisos às 9h de Brasília (ver "Avisos por e-mail"), dentro da janela em que a API
+  está acordada. O segredo `JOB_KEY` do Worker (`npx wrangler@4 secret put JOB_KEY`) tem que ser igual a
+  `Notifications__JobKey` no Render.
 - Publicar ou mudar o Worker: `cd infra/keepalive && npx wrangler@4 deploy` (pede `npx wrangler@4 login` na primeira
   vez). Teste local: `npx wrangler@4 dev --test-scheduled` e `curl "http://127.0.0.1:8787/__scheduled?cron=*/10+*+*+*+*"`.
 

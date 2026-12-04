@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Icon } from '@/components/ui/Icon'
 import { useToast } from '@/components/ui/ToastProvider'
 import { getApiErrorMessage } from '@/lib/apiError'
@@ -9,6 +10,7 @@ import { useTransactionSheet } from '../TransactionSheetProvider'
 import { useInterpretTransaction } from '../hooks'
 
 const MAX_LENGTH = 160
+const FOCUS_PARAM = 'lancar'
 const EXAMPLES = ['mercado 89,90', 'uber 25 ontem', 'recebi 3000 salário', 'tênis 600 em 3x']
 
 export function QuickEntryBar() {
@@ -18,7 +20,21 @@ export function QuickEntryBar() {
   const { openDraft } = useTransactionSheet()
   const { showToast } = useToast()
   const interpret = useInterpretTransaction()
+  const [params, setParams] = useSearchParams()
   const value = text.trim()
+
+  useEffect(() => {
+    if (!params.has(FOCUS_PARAM)) return
+    inputRef.current?.focus()
+    inputRef.current?.scrollIntoView({ block: 'center' })
+    setParams(
+      (current) => {
+        current.delete(FOCUS_PARAM)
+        return current
+      },
+      { replace: true },
+    )
+  }, [params, setParams])
 
   const submit = (event: FormEvent) => {
     event.preventDefault()

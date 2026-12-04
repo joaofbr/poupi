@@ -3,9 +3,11 @@ import type { ReactNode } from 'react'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import type { IconName } from '@/components/ui/Icon'
+import { Switch } from '@/components/ui/Switch'
 import { useTheme } from '@/components/theme/ThemeProvider'
 import { useToast } from '@/components/ui/ToastProvider'
 import { useAccount } from '@/features/household/useAccount'
+import { EmailPreferences } from '@/features/notifications/components/EmailPreferences'
 import { ChangePasswordModal } from '../components/ChangePasswordModal'
 
 export function ProfilePage() {
@@ -38,22 +40,7 @@ export function ProfilePage() {
           title="Tema escuro"
           subtitle={dark ? 'Ativado' : 'Desativado'}
         >
-          <button
-            type="button"
-            role="switch"
-            aria-checked={dark}
-            aria-label="Tema escuro"
-            onClick={toggleTheme}
-            className={`relative h-[28px] w-[48px] flex-shrink-0 rounded-full transition-colors ${
-              dark ? 'bg-primary' : 'bg-border-strong'
-            }`}
-          >
-            <span
-              className={`absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow-card transition-[left] ${
-                dark ? 'left-[23px]' : 'left-[3px]'
-              }`}
-            />
-          </button>
+          <Switch label="Tema escuro" checked={dark} onChange={toggleTheme} />
         </SettingsRow>
         <SettingsRow icon="lock" title="Senha" subtitle="Trocar a senha de acesso">
           <button
@@ -65,6 +52,8 @@ export function ProfilePage() {
           </button>
         </SettingsRow>
       </div>
+
+      <EmailPreferences email={account.email} />
 
       {changingPassword && (
         <ChangePasswordModal

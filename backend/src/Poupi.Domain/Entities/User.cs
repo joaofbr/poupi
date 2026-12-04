@@ -18,4 +18,30 @@ public class User
     public DateTime? ChecklistDismissedAt { get; set; }
     public DateTime? FamilyGuideStartedAt { get; set; }
     public DateTime? FamilyGuideDismissedAt { get; set; }
+    public bool NotifyBills { get; set; } = true;
+    public bool NotifyMonthRecap { get; set; } = true;
+    public bool NotifyReminder { get; set; } = true;
+
+    public bool Wants(NotificationKind kind) => kind switch
+    {
+        NotificationKind.BillAlert => NotifyBills,
+        NotificationKind.MonthRecap => NotifyMonthRecap,
+        _ => NotifyReminder,
+    };
+
+    public void SetNotification(NotificationKind kind, bool enabled)
+    {
+        switch (kind)
+        {
+            case NotificationKind.BillAlert:
+                NotifyBills = enabled;
+                break;
+            case NotificationKind.MonthRecap:
+                NotifyMonthRecap = enabled;
+                break;
+            default:
+                NotifyReminder = enabled;
+                break;
+        }
+    }
 }

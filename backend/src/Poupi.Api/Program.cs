@@ -50,6 +50,10 @@ builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddScoped<IQuickEntryService, QuickEntryService>();
 builder.Services.AddScoped<IOnboardingService, OnboardingService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<IDailyEmailService, DailyEmailService>();
+builder.Services.AddSingleton<INotificationTokens, NotificationTokens>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
@@ -64,6 +68,10 @@ builder.Services.AddSingleton(
 builder.Services.AddSingleton(
     builder.Configuration.GetSection(PlatformOptions.SectionName).Get<PlatformOptions>()
         ?? new PlatformOptions());
+
+builder.Services.AddSingleton(
+    builder.Configuration.GetSection(NotificationOptions.SectionName).Get<NotificationOptions>()
+        ?? new NotificationOptions());
 
 builder.Services.Configure<BrevoOptions>(
     builder.Configuration.GetSection(BrevoOptions.SectionName));

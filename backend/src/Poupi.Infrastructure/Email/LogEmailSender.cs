@@ -12,11 +12,12 @@ public class LogEmailSender(ILogger<LogEmailSender> logger) : IEmailSender
             ================ E-MAIL NÃO ENVIADO (SMTP não configurado) ================
             Para....: {Name} <{Email}>
             Assunto.: {Subject}
+            Descadastro em um toque: {Unsubscribe}
             --------------------------------------------------------------------------
             {Body}
             ==========================================================================
             """,
-            message.ToName, message.ToEmail, message.Subject, message.TextBody);
+            message.ToName, message.ToEmail, message.Subject, message.UnsubscribeUrl ?? "-", message.TextBody);
         return Task.CompletedTask;
     }
 }

@@ -12,6 +12,15 @@ public static class CardBilling
         return first.AddMonths(monthsAfter);
     }
 
+    public static DateOnly ClosingDate(Card card, DateOnly reference)
+    {
+        var closingMonth = card.DueDay > card.ClosingDay ? reference : reference.AddMonths(-1);
+        return closingMonth.AddDays(DayIn(closingMonth, card.ClosingDay) - 1);
+    }
+
+    public static DateOnly DueDate(Card card, DateOnly reference) =>
+        reference.AddDays(DayIn(reference, card.DueDay) - 1);
+
     private static DateOnly MonthOf(DateOnly date) => new(date.Year, date.Month, 1);
 
     private static DateOnly BillMonth(int closingDay, int dueDay, DateOnly purchase)
