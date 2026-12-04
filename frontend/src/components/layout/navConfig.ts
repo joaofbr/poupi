@@ -41,7 +41,7 @@ const CATEGORIES_ITEM: NavItem = { to: '/categories', label: 'Categorias', icon:
 const CARDS_ITEM: NavItem = { to: '/cards', label: 'Cartões', icon: 'creditCard' }
 
 export const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Dashboard', icon: 'grid' },
+  { to: '/', label: 'Início', icon: 'grid' },
   { to: '/transactions', label: 'Transações', icon: 'list' },
   { to: '/reports', label: 'Relatórios', icon: 'barChart' },
   CATEGORIES_ITEM,
@@ -85,7 +85,7 @@ export function visibleNavItems(
 }
 
 const TITLES: Record<string, string> = {
-  '/': 'Dashboard',
+  '/': 'Início',
   '/transactions': 'Transações',
   '/reports': 'Relatórios',
   '/categories': 'Categorias',

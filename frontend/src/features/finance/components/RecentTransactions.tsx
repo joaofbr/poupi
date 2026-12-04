@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { formatDateShort, formatMoney } from '@/lib/format'
 import { CategoryIconBadge } from './CategoryIconBadge'
 import { SeriesBadge } from './SeriesBadge'
+import { useTransactionSheet } from '../TransactionSheetProvider'
 import { groupTransactions, latestRegisteredFirst } from '../transactionEntries'
 import type { Category, Transaction } from '../types'
 
@@ -21,6 +22,7 @@ export function RecentTransactions({
   categories,
 }: RecentTransactionsProps) {
   const navigate = useNavigate()
+  const { openEdit } = useTransactionSheet()
   const byId = new Map(categories.map((c) => [c.id, c]))
   const recent = groupTransactions(transactions).sort(latestRegisteredFirst).slice(0, 5)
 
@@ -31,7 +33,7 @@ export function RecentTransactions({
         <button
           type="button"
           onClick={() => navigate('/transactions')}
-          className="text-[13px] font-semibold text-primary"
+          className="-my-2 -mr-2 rounded-lg px-2 py-2 text-[13px] font-semibold text-primary hover:bg-surface-2"
         >
           Ver todas
         </button>
@@ -42,27 +44,31 @@ export function RecentTransactions({
           Nenhuma transação neste mês.
         </p>
       ) : (
-        <div className="flex flex-col">
-          {recent.map(({ key, transaction: t, total }) => {
+        <div className="-mx-5 flex flex-col">
+          {recent.map((entry) => {
+            const { key, transaction: t, total } = entry
             const category = byId.get(t.categoryId) ?? FALLBACK_CATEGORY
             const isIncome = t.type === 'income'
             return (
-              <div
+              <button
                 key={key}
-                className="flex items-center gap-3 border-b border-border py-[11px] last:border-0"
+                type="button"
+                onClick={() => openEdit(entry)}
+                aria-label={`Editar ${t.description}`}
+                className="flex items-center gap-3 border-b border-border px-5 py-[11px] text-left transition-colors last:border-0 hover:bg-surface-2/60"
               >
                 <CategoryIconBadge icon={category.icon} color={category.color} />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-semibold">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold">
                     {t.description}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[12px] text-text-3">
-                    <span className="truncate">
+                  </span>
+                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] text-text-3">
+                    <span className="whitespace-nowrap">
                       {category.name} · {formatDateShort(t.date)}
                     </span>
                     <SeriesBadge transaction={t} />
-                  </div>
-                </div>
+                  </span>
+                </span>
                 <span
                   className={`whitespace-nowrap text-[15px] font-bold tabular-nums ${
                     isIncome ? 'text-income' : 'text-expense'
@@ -71,7 +77,7 @@ export function RecentTransactions({
                   {isIncome ? '+ ' : '− '}
                   {formatMoney(total)}
                 </span>
-              </div>
+              </button>
             )
           })}
         </div>

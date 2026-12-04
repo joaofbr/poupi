@@ -91,7 +91,7 @@ export function CardCarousel({ cards, bills, ownerOf, selectedId, onSelect }: Ca
       </div>
 
       {cards.length > 1 && (
-        <div className="mt-1 flex justify-center gap-1.5" role="group" aria-label="Escolher cartão">
+        <div className="mt-0.5 flex justify-center" role="group" aria-label="Escolher cartão">
           {cards.map((card, index) => {
             const selected = card.id === selectedId
             return (
@@ -101,7 +101,7 @@ export function CardCarousel({ cards, bills, ownerOf, selectedId, onSelect }: Ca
                 onClick={() => select(index)}
                 aria-label={`Mostrar ${card.name}`}
                 aria-current={selected}
-                className="flex h-6 items-center justify-center px-1"
+                className="flex h-8 min-w-8 items-center justify-center px-1"
               >
                 <span
                   className={`block h-[7px] rounded-full transition-all duration-300 motion-reduce:transition-none ${

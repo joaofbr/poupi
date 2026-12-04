@@ -39,11 +39,14 @@ export function SeriesScopeDialog({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-[18px]"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="series-scope-title"
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[400px] rounded-[20px] border border-border bg-surface p-[22px] shadow-card-lg"
       >
         <div className="mb-3 flex items-start justify-between gap-3">
-          <h2 className="text-[17px] font-extrabold tracking-tight">
+          <h2 id="series-scope-title" className="text-[17px] font-extrabold tracking-tight">
             {deleting
               ? fixed
                 ? 'Excluir gasto fixo'

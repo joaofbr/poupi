@@ -56,13 +56,15 @@ public static class RateLimitPolicies
                     }));
 
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                RateLimitPartition.GetFixedWindowLimiter(
-                    ClientKey(context),
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 150,
-                        Window = TimeSpan.FromMinutes(1),
-                    }));
+                HttpMethods.IsOptions(context.Request.Method)
+                    ? RateLimitPartition.GetNoLimiter("preflight")
+                    : RateLimitPartition.GetFixedWindowLimiter(
+                        ClientKey(context),
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 150,
+                            Window = TimeSpan.FromMinutes(1),
+                        }));
         });
 
         return services;

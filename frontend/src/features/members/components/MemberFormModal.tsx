@@ -50,11 +50,14 @@ export function MemberFormModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-[18px]"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="member-form-title"
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[420px] rounded-[22px] bg-surface shadow-card-lg"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-[18px]">
-          <h3 className="text-[17px] font-extrabold tracking-tight">
+          <h3 id="member-form-title" className="text-[17px] font-extrabold tracking-tight">
             {editing ? 'Editar integrante' : 'Cadastrar integrante'}
           </h3>
           <button
@@ -68,11 +71,13 @@ export function MemberFormModal({
         </div>
 
         <div className="p-5">
-          <label className="mb-1.5 block text-[13px] font-semibold text-text-2">
+          <label htmlFor="member-name" className="mb-1.5 block text-[13px] font-semibold text-text-2">
             Nome completo
           </label>
           <input
+            id="member-name"
             type="text"
+            autoComplete="name"
             value={name}
             onChange={(e) => {
               setName(e.target.value)
@@ -87,11 +92,13 @@ export function MemberFormModal({
             </div>
           )}
 
-          <label className="mb-1.5 mt-3.5 block text-[13px] font-semibold text-text-2">
+          <label htmlFor="member-email" className="mb-1.5 mt-3.5 block text-[13px] font-semibold text-text-2">
             E-mail
           </label>
           <input
+            id="member-email"
             type="email"
+            autoComplete="email"
             value={email}
             readOnly={lockEmail}
             onChange={(e) => {
@@ -112,10 +119,12 @@ export function MemberFormModal({
             </div>
           )}
 
-          <label className="mb-2 mt-3.5 block text-[13px] font-semibold text-text-2">
+          <div id="member-role-label" className="mb-2 mt-3.5 block text-[13px] font-semibold text-text-2">
             Papel
-          </label>
+          </div>
           <div
+            role="group"
+            aria-labelledby="member-role-label"
             className={`flex gap-1.5 rounded-xl bg-surface-2 p-[5px] ${lockRole ? 'mb-2' : 'mb-6'}`}
           >
             {ROLE_OPTIONS.map((option) => (
@@ -123,6 +132,7 @@ export function MemberFormModal({
                 key={option.value}
                 type="button"
                 disabled={lockRole}
+                aria-pressed={role === option.value}
                 onClick={() => setRole(option.value)}
                 className={`flex-1 rounded-[9px] py-[9px] text-[13.5px] disabled:cursor-not-allowed ${
                   role === option.value

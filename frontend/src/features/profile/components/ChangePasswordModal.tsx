@@ -56,10 +56,15 @@ export function ChangePasswordModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-[18px]">
-      <div className="w-full max-w-[420px] rounded-[20px] border border-border bg-surface p-[22px] shadow-card-lg">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="change-password-title"
+        className="w-full max-w-[420px] rounded-[20px] border border-border bg-surface p-[22px] shadow-card-lg"
+      >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-[17px] font-extrabold tracking-tight">
+            <h2 id="change-password-title" className="text-[17px] font-extrabold tracking-tight">
               Trocar senha
             </h2>
             <p className="mt-[3px] text-[13px] text-text-2">

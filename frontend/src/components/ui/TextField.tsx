@@ -1,4 +1,4 @@
-import { forwardRef, useState } from 'react'
+import { forwardRef, useId, useState } from 'react'
 import type { InputHTMLAttributes } from 'react'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
@@ -12,15 +12,18 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
   function TextField(
-    { label, leadingIcon, error, passwordToggle, type = 'text', className = '', ...rest },
+    { label, leadingIcon, error, passwordToggle, type = 'text', className = '', id, ...rest },
     ref,
   ) {
     const [revealed, setRevealed] = useState(false)
+    const generatedId = useId()
+    const inputId = id ?? generatedId
+    const errorId = `${inputId}-error`
     const resolvedType = passwordToggle ? (revealed ? 'text' : 'password') : type
 
     return (
       <div className="mb-[18px]">
-        <label className="mb-[7px] block text-[13px] font-semibold text-text-2">
+        <label htmlFor={inputId} className="mb-[7px] block text-[13px] font-semibold text-text-2">
           {label}
         </label>
         <div className="relative">
@@ -31,7 +34,9 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
           )}
           <input
             ref={ref}
+            id={inputId}
             type={resolvedType}
+            aria-describedby={error ? errorId : undefined}
             className={`w-full rounded-xl border-[1.5px] bg-surface text-[15px] text-text outline-none transition-colors focus:border-primary ${
               leadingIcon ? 'pl-[42px]' : 'pl-[14px]'
             } ${passwordToggle ? 'pr-[44px]' : 'pr-[14px]'} py-[13px] ${
@@ -52,7 +57,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
           )}
         </div>
         {error && (
-          <p className="mt-1.5 text-[12.5px] font-medium text-expense">{error}</p>
+          <p id={errorId} className="mt-1.5 text-[12.5px] font-medium text-expense">{error}</p>
         )}
       </div>
     )

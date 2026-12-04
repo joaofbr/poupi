@@ -341,8 +341,11 @@ Regras para não vazar dados entre contas:
   "Família · Membro" no família (`features/household/useAccount.ts`).
 - Para revisar visualmente, suba a API contra um Postgres descartável com dados de demonstração e
   capture telas com `playwright-core` usando o Chrome instalado (`channel: 'chrome'`), em 390px e
-  1280px, nos dois temas. O limite global da API (150 req/min por IP) derruba capturas em sequência;
-  espaçe as rodadas.
+  1280px, nos dois temas. O limite global da API (150 req/min por IP; o preflight `OPTIONS` não conta) ainda
+  derruba capturas em sequência: dê a cada contexto do navegador um `X-Forwarded-For` próprio
+  (`extraHTTPHeaders`) ou espaçe as rodadas.
+- Modal e folha: `role="dialog"`, `aria-modal="true"` e `aria-labelledby` apontando para o título. Rótulo de
+  campo solto usa `htmlFor`; o `TextField` já liga rótulo, campo e mensagem de erro.
 
 ## Adicionar à tela inicial
 
@@ -445,6 +448,17 @@ Regras para não vazar dados entre contas:
 - Toda requisição autenticada revalida usuário, família e papel no banco (`OnTokenValidated`).
 - Refresh tokens vencidos são apagados a cada emissão de sessão.
 - Convites: dizem quem convidou, podem ser recusados e não prendem o e-mail de quem nunca aceitou.
+- Revisão de 2026-12-04:
+  - Cabeçalhos do app em `frontend/public/_headers` (Cloudflare Pages): CSP sem `unsafe-inline`,
+    `frame-ancestors 'none'`, HSTS e `nosniff`. O `connect-src` lista o endereço da API: mudou o host da API
+    (`VITE_API_URL`), mude ali junto, senão o app para de falar com ela. Nada de `<script>` ou `<style>` inline no
+    `index.html`; o `style={...}` do React passa.
+  - CORS com `SetPreflightMaxAge` de 2 horas, e o preflight fica fora do limite global. Antes, cada chamada
+    autenticada gastava duas vezes da cota de 150 por minuto, que uma família atrás do mesmo roteador divide.
+  - `System.Security.Cryptography.Pkcs` fixado em 10.0.15 no `Poupi.Infrastructure.csproj` (a 10.0.0, que vinha
+    pelo MailKit, tinha alerta). Quando o MailKit trouxer versão corrigida, a referência pode sair.
+  - `npm audit --omit=dev` do front sem alertas. Os que sobram são só de ferramentas de build (Capacitor CLI,
+    ESLint) e não vão para o navegador.
 
 ## Pendências conhecidas
 
@@ -460,7 +474,5 @@ Pontos válidos dos reviews de código e de segurança de 2026-11-11 que ainda n
    "Modo família" somem do menu. Alternativa: devolver o plano junto do usuário no login e no `/me`.
 5. **Proxy reverso.** `KnownProxies`/`KnownIPNetworks` são limpos, então um `X-Forwarded-For` forjado muda
     a chave do limite de taxa. Em produção, configure o proxy conhecido.
-6. **Dependência vulnerável.** `System.Security.Cryptography.Pkcs` 10.0.0 (NU1902/NU1903), transitiva via
-    MailKit/MimeKit. Atualize quando sair versão corrigida ou fixe a versão no `.csproj`.
-7. **Sem testes automatizados.** O `backend/tests/` previsto no plano não existe; os cenários de
+6. **Sem testes automatizados.** O `backend/tests/` previsto no plano não existe; os cenários de
     isolamento foram testados à mão contra um Postgres descartável.

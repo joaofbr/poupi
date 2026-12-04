@@ -73,11 +73,14 @@ export function CategoryFormModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--overlay)] p-[18px]"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="category-form-title"
         onClick={(e) => e.stopPropagation()}
         className="max-h-[94vh] w-full max-w-[430px] overflow-y-auto rounded-[22px] bg-surface shadow-card-lg"
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-[18px]">
-          <h3 className="text-[17px] font-extrabold tracking-tight">
+          <h3 id="category-form-title" className="text-[17px] font-extrabold tracking-tight">
             {editing ? 'Editar categoria' : 'Nova categoria'}
           </h3>
           <button

@@ -1,4 +1,3 @@
-import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { QueryError } from '@/components/ui/QueryError'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -59,10 +58,10 @@ export function CardDetails({
             </div>
           ) : null}
         </div>
-        <Button type="button" variant="secondary" className="flex-shrink-0" onClick={onEdit}>
-          <Icon name="pencil" size={16} />
-          Editar
-        </Button>
+        <button type="button" onClick={onEdit} className={`flex items-center gap-1.5 ${SMALL_ACTION_CLASS}`}>
+          <Icon name="pencil" size={14} />
+          Editar cartão
+        </button>
       </div>
 
       {failed ? (

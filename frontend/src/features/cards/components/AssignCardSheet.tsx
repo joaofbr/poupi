@@ -73,11 +73,16 @@ export function AssignCardSheet({
       className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay)] sm:items-center sm:p-5"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="assign-card-title"
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[94vh] w-full max-w-[460px] flex-col rounded-t-[26px] bg-surface shadow-card-lg sm:rounded-[26px]"
       >
         <div className="flex items-center justify-between border-b border-border px-5 pb-3 pt-[18px]">
-          <h3 className="text-[17px] font-extrabold tracking-tight">Atribuir a um cartão</h3>
+          <h3 id="assign-card-title" className="text-[17px] font-extrabold tracking-tight">
+            Atribuir a um cartão
+          </h3>
           <button
             type="button"
             onClick={onClose}

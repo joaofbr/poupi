@@ -185,11 +185,14 @@ export function TransactionFormSheet({
       className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay)] sm:items-center sm:p-5"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="transaction-form-title"
         onClick={(e) => e.stopPropagation()}
         className="max-h-[94vh] w-full max-w-[460px] overflow-y-auto rounded-t-[26px] bg-surface shadow-card-lg sm:rounded-[26px]"
       >
         <div className="sticky top-0 z-[2] flex items-center justify-between border-b border-border bg-surface px-5 pb-3 pt-[18px]">
-          <h3 className="text-[17px] font-extrabold tracking-tight">
+          <h3 id="transaction-form-title" className="text-[17px] font-extrabold tracking-tight">
             {editing ? 'Editar lançamento' : 'Novo lançamento'}
           </h3>
           <button
