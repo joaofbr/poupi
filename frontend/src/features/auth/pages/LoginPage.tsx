@@ -53,7 +53,7 @@ export function LoginPage() {
           Não tem uma conta?{' '}
           <Link
             to="/register"
-            className="font-semibold text-primary no-underline"
+            className="-my-2 inline-block py-2 font-semibold text-primary no-underline"
           >
             Criar conta
           </Link>
@@ -88,7 +88,7 @@ export function LoginPage() {
         <div className="mb-[22px] text-right">
           <Link
             to="/esqueci-senha"
-            className="text-[13px] font-semibold text-primary no-underline"
+            className="-my-2 inline-block py-2 text-[13px] font-semibold text-primary no-underline"
           >
             Esqueci minha senha
           </Link>

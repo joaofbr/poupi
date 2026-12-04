@@ -81,7 +81,7 @@ export function RegisterPage() {
       footer={
         <>
           Já tem uma conta?{' '}
-          <Link to="/login" className="font-semibold text-primary no-underline">
+          <Link to="/login" className="-my-2 inline-block py-2 font-semibold text-primary no-underline">
             Entrar
           </Link>
         </>

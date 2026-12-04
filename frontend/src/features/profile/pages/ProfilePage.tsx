@@ -1,20 +1,26 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import type { IconName } from '@/components/ui/Icon'
 import { Switch } from '@/components/ui/Switch'
 import { useTheme } from '@/components/theme/ThemeProvider'
 import { useToast } from '@/components/ui/ToastProvider'
+import { useAuth } from '@/features/auth/useAuth'
 import { useAccount } from '@/features/household/useAccount'
 import { EmailPreferences } from '@/features/notifications/components/EmailPreferences'
 import { ChangePasswordModal } from '../components/ChangePasswordModal'
+import { EditProfileModal } from '../components/EditProfileModal'
 
 export function ProfilePage() {
   const account = useAccount()
+  const { user, updateUser } = useAuth()
+  const queryClient = useQueryClient()
   const { theme, toggleTheme } = useTheme()
   const { showToast } = useToast()
   const [changingPassword, setChangingPassword] = useState(false)
+  const [editing, setEditing] = useState(false)
   const dark = theme === 'dark'
 
   return (
@@ -32,6 +38,16 @@ export function ProfilePage() {
             </div>
           )}
         </div>
+        {user && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="flex flex-shrink-0 items-center gap-1.5 rounded-[11px] border border-border-strong px-3.5 py-[9px] text-[13px] font-semibold text-text hover:bg-surface-2"
+          >
+            <Icon name="pencil" size={14} />
+            Editar
+          </button>
+        )}
       </div>
 
       <div className="overflow-hidden rounded-[20px] border border-border bg-surface shadow-card">
@@ -54,6 +70,20 @@ export function ProfilePage() {
       </div>
 
       <EmailPreferences email={account.email} />
+
+      {editing && user && (
+        <EditProfileModal
+          user={user}
+          onClose={() => setEditing(false)}
+          onSuccess={(updated) => {
+            updateUser(updated)
+            void queryClient.invalidateQueries({ queryKey: ['members'] })
+            void queryClient.invalidateQueries({ queryKey: ['household'] })
+            setEditing(false)
+            showToast('Dados atualizados')
+          }}
+        />
+      )}
 
       {changingPassword && (
         <ChangePasswordModal

@@ -70,4 +70,10 @@ public class AuthController(IAuthService auth, IMemberInviteService invites) : C
     [HttpGet("me")]
     public async Task<UserDto> Me(CancellationToken ct) =>
         await auth.GetCurrentAsync(User.Id(), ct);
+
+    [Authorize]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [HttpPut("me")]
+    public async Task<UserDto> UpdateMe(UpdateProfileRequest request, CancellationToken ct) =>
+        await auth.UpdateProfileAsync(User.Id(), request, ct);
 }

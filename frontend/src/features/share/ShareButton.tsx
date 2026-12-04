@@ -18,7 +18,7 @@ export function ShareButton() {
         className={`relative flex h-10 flex-shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-xl px-3 text-[13.5px] ${
           shared
             ? 'border border-border bg-surface font-semibold text-text-2 hover:text-text'
-            : 'bg-primary font-bold text-primary-fg shadow-card-md'
+            : 'border border-primary/40 bg-primary-weak font-bold text-primary-strong hover:border-primary'
         }`}
       >
         <Icon name="gift" size={18} />

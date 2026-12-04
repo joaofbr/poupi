@@ -43,7 +43,7 @@ export function ForgotPasswordPage() {
         title="Verifique seu e-mail"
         subtitle="Se houver uma conta com esse endereço, o link está a caminho."
         footer={
-          <Link to="/login" className="font-semibold text-primary no-underline">
+          <Link to="/login" className="-my-2 inline-block py-2 font-semibold text-primary no-underline">
             Voltar para o login
           </Link>
         }
@@ -72,7 +72,7 @@ export function ForgotPasswordPage() {
       footer={
         <>
           Lembrou a senha?{' '}
-          <Link to="/login" className="font-semibold text-primary no-underline">
+          <Link to="/login" className="-my-2 inline-block py-2 font-semibold text-primary no-underline">
             Entrar
           </Link>
         </>

@@ -50,8 +50,8 @@ export const TOUR_STEPS: GuideStep[] = [
   },
   {
     target: 'menu',
-    title: 'Cartões, categorias e família',
-    text: 'Tudo o que você configura fica neste menu.',
+    title: 'Relatórios, categorias e família',
+    text: 'Os relatórios e tudo o que você configura ficam neste menu.',
   },
   {
     target: 'getting-started',

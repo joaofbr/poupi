@@ -63,19 +63,20 @@ export function CategoriesPage() {
     }
   }
 
-  const handleToggle = (category: Category) => {
+  const handleSetActive = (category: Category, active: boolean) => {
     setActiveMutation.mutate(
-      { id: category.id, active: !category.active },
+      { id: category.id, active },
       {
-        onSuccess: () =>
-          showToast(
-            category.active ? 'Categoria inativada' : 'Categoria reativada',
-            'neutral',
-          ),
+        onSuccess: () => {
+          setModal(null)
+          showToast(active ? 'Categoria reativada' : 'Categoria inativada', 'neutral')
+        },
         onError: showError('Não foi possível alterar a categoria'),
       },
     )
   }
+
+  const editing = modal?.editing ?? null
 
   return (
     <div>
@@ -110,7 +111,6 @@ export function CategoriesPage() {
               category={category}
               count={usage[category.id] ?? 0}
               onEdit={() => setModal({ editing: category })}
-              onToggle={() => handleToggle(category)}
             />
           ))
         )}
@@ -118,10 +118,12 @@ export function CategoriesPage() {
 
       {modal && (
         <CategoryFormModal
-          editing={modal.editing}
+          editing={editing}
           saving={saving}
+          changingStatus={setActiveMutation.isPending}
           onClose={() => setModal(null)}
           onSubmit={handleSubmit}
+          onSetActive={editing ? (active) => handleSetActive(editing, active) : undefined}
         />
       )}
     </div>
@@ -132,21 +134,18 @@ interface CategoryRowProps {
   category: Category
   count: number
   onEdit: () => void
-  onToggle: () => void
 }
 
-function CategoryRow({ category, count, onEdit, onToggle }: CategoryRowProps) {
+function CategoryRow({ category, count, onEdit }: CategoryRowProps) {
   return (
     <div
-      className={`flex items-center gap-2 border-b border-border pr-4 last:border-b-0 ${
-        category.active ? '' : 'opacity-60'
-      }`}
+      className={`border-b border-border last:border-b-0 ${category.active ? '' : 'opacity-60'}`}
     >
       <button
         type="button"
         onClick={onEdit}
         aria-label={`Editar ${category.name}`}
-        className="flex min-w-0 flex-1 items-center gap-3.5 py-3.5 pl-4 text-left transition-colors hover:bg-surface-2/60"
+        className="flex w-full min-w-0 items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-surface-2/60"
       >
         <CategoryIconBadge
           icon={category.icon}
@@ -168,19 +167,7 @@ function CategoryRow({ category, count, onEdit, onToggle }: CategoryRowProps) {
             {KIND_LABELS[category.kind]} · {plural(count, 'lançamento', 'lançamentos')}
           </span>
         </span>
-        <span
-          aria-hidden
-          className="hidden h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] border border-border text-text-2 sm:flex"
-        >
-          <Icon name="pencil" size={16} />
-        </span>
-      </button>
-      <button
-        type="button"
-        onClick={onToggle}
-        className="flex-shrink-0 whitespace-nowrap rounded-[10px] border border-border-strong px-3 py-2 text-[12.5px] font-semibold text-text-2 hover:bg-surface-2"
-      >
-        {category.active ? 'Inativar' : 'Reativar'}
+        <Icon name="chevronRight" size={18} className="flex-shrink-0 text-text-3" />
       </button>
     </div>
   )

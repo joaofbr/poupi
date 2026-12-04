@@ -13,6 +13,7 @@ public class MemberService(
     ITransactionRepository transactions,
     IMemberInviteService invites,
     IHouseholdService households,
+    PlatformOptions platform,
     ILogger<MemberService> logger) : IMemberService
 {
     private const string EmailInUse = "Este e-mail já está em uso por outra conta.";
@@ -90,9 +91,10 @@ public class MemberService(
         var lancamentos = await transactions.CountByUserAsync(user.Id, ct);
         if (lancamentos > 0)
         {
+            var count = lancamentos == 1 ? "1 lançamento" : $"{lancamentos} lançamentos";
             throw new ConflictException(
-                $"{user.Name} tem {lancamentos} lançamento(s) e não pode ser excluído sem apagar " +
-                "esse histórico. Use \"Desativar\" para tirar o acesso mantendo os registros.");
+                $"{user.Name} tem {count} e não pode ser excluído sem apagar esse histórico. " +
+                "Desative para tirar o acesso e manter os registros.");
         }
 
         users.Remove(user);
@@ -124,10 +126,15 @@ public class MemberService(
         EnsureNotReleased(user);
         var emailChanged = !string.Equals(email, user.Email, StringComparison.Ordinal);
         var pendingInvite = string.IsNullOrEmpty(user.PasswordHash);
-        if (emailChanged && !pendingInvite && user.Id != requestedBy)
+        if (emailChanged && !pendingInvite)
         {
-            throw new ValidationException(
-                "O e-mail de quem já ativou a conta não pode ser trocado por outra pessoa.");
+            throw new ValidationException(user.Id == requestedBy
+                ? "Troque o seu e-mail pelo Perfil."
+                : "O e-mail de quem já ativou a conta não pode ser trocado por outra pessoa.");
+        }
+        if (emailChanged)
+        {
+            platform.EnsureSameAccess(user.Email, email);
         }
 
         var role = EnumMapping.ParseUserRole(input.Role);

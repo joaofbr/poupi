@@ -157,6 +157,46 @@ public class AuthService(
         return ToDto(user);
     }
 
+    public async Task<UserDto> UpdateProfileAsync(
+        Guid userId, UpdateProfileRequest request, CancellationToken ct = default)
+    {
+        var user = await users.GetByIdAsync(userId, ct);
+        if (user is null || !user.Active)
+        {
+            throw new UnauthorizedException("Sessão inválida. Entre novamente.");
+        }
+        if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length < 2)
+        {
+            throw new ValidationException("Informe seu nome.");
+        }
+        var email = NormalizeEmail(request.Email);
+        if (!email.Contains('@'))
+        {
+            throw new ValidationException("E-mail inválido.");
+        }
+
+        var emailChanged = !string.Equals(email, user.Email, StringComparison.Ordinal);
+        if (emailChanged)
+        {
+            if (string.IsNullOrEmpty(request.CurrentPassword)
+                || !hasher.Verify(request.CurrentPassword, user.PasswordHash))
+            {
+                throw new ValidationException("Senha incorreta. Para trocar o e-mail, confirme a sua senha.");
+            }
+            platform.EnsureSameAccess(user.Email, email);
+            if (await users.GetByEmailAsync(email, ct) is not null)
+            {
+                throw new ConflictException("Este e-mail já está em uso por outra conta.");
+            }
+            await invites.InvalidatePendingAsync(user.Id, ct);
+        }
+
+        user.Name = request.Name.Trim();
+        user.Email = email;
+        await users.SaveChangesAsync(ct);
+        return ToDto(user);
+    }
+
     public async Task<bool> IsSessionValidAsync(
         Guid userId, Guid householdId, bool admin, bool developer, CancellationToken ct = default)
     {

@@ -16,13 +16,14 @@ export const DEFAULT_FILTERS: TransactionFilters = {
   payment: 'all',
 }
 
+export function activeFilterCount(filters: TransactionFilters): number {
+  return [filters.type, filters.categoryId, filters.memberId, filters.payment].filter(
+    (value) => value !== 'all',
+  ).length
+}
+
 export function hasActiveFilters(filters: TransactionFilters): boolean {
-  return (
-    filters.type !== 'all' ||
-    filters.categoryId !== 'all' ||
-    filters.memberId !== 'all' ||
-    filters.payment !== 'all'
-  )
+  return activeFilterCount(filters) > 0
 }
 
 export function matchesPayment(transaction: Transaction, payment: string): boolean {

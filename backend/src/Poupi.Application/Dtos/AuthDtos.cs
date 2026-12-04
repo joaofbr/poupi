@@ -17,3 +17,5 @@ public record RegisterResponse(bool PendingApproval, AuthResponse? Session);
 public record RefreshRequest(string RefreshToken);
 
 public record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+
+public record UpdateProfileRequest(string Name, string Email, string? CurrentPassword);

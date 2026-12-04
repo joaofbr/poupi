@@ -40,31 +40,39 @@ const CATEGORIES_ITEM: NavItem = { to: '/categories', label: 'Categorias', icon:
 
 const CARDS_ITEM: NavItem = { to: '/cards', label: 'Cartões', icon: 'creditCard' }
 
+const REPORTS_ITEM: NavItem = { to: '/reports', label: 'Relatórios', icon: 'barChart' }
+
+const HOME_ITEM: NavItem = { to: '/', label: 'Início', icon: 'grid' }
+
+const TRANSACTIONS_ITEM: NavItem = { to: '/transactions', label: 'Transações', icon: 'list' }
+
+const PROFILE_ITEM: NavItem = { to: '/profile', label: 'Perfil', icon: 'user' }
+
 export const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Início', icon: 'grid' },
-  { to: '/transactions', label: 'Transações', icon: 'list' },
-  { to: '/reports', label: 'Relatórios', icon: 'barChart' },
-  CATEGORIES_ITEM,
+  HOME_ITEM,
+  TRANSACTIONS_ITEM,
   CARDS_ITEM,
+  REPORTS_ITEM,
+  CATEGORIES_ITEM,
   MEMBERS_ITEM,
   FAMILY_MODE_ITEM,
-  { to: '/profile', label: 'Perfil', icon: 'user' },
+  PROFILE_ITEM,
   CONSOLE_ITEM,
 ]
 
 export const MORE_NAV_ITEMS: NavItem[] = [
+  REPORTS_ITEM,
   CATEGORIES_ITEM,
-  CARDS_ITEM,
   MEMBERS_ITEM,
   FAMILY_MODE_ITEM,
-  { to: '/profile', label: 'Perfil', icon: 'user' },
+  PROFILE_ITEM,
   CONSOLE_ITEM,
 ]
 
 export const BOTTOM_NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Início', icon: 'grid' },
-  { to: '/transactions', label: 'Transações', icon: 'list' },
-  { to: '/reports', label: 'Relatórios', icon: 'barChart' },
+  HOME_ITEM,
+  TRANSACTIONS_ITEM,
+  CARDS_ITEM,
   { to: MORE_PATH, label: 'Mais', icon: 'more' },
 ]
 

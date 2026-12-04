@@ -48,7 +48,7 @@ export function BillSummary({
           <button
             type="button"
             onClick={onAssign}
-            className="ml-auto rounded-lg px-2 py-1 text-[13px] font-semibold text-primary hover:bg-surface-2"
+            className="-my-1.5 -mr-2 ml-auto rounded-lg px-2 py-2 text-[13px] font-semibold text-primary hover:bg-surface-2"
           >
             Atribuir a um cartão
           </button>

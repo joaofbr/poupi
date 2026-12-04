@@ -31,6 +31,12 @@ export interface RegisterRequest {
   password: string
 }
 
+export interface UpdateProfileRequest {
+  name: string
+  email: string
+  currentPassword: string | null
+}
+
 export interface InviteTarget {
   name: string
   email: string

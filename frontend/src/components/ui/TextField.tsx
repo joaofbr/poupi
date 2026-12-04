@@ -49,7 +49,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             <button
               type="button"
               onClick={() => setRevealed((v) => !v)}
-              className="absolute right-2 top-1/2 flex -translate-y-1/2 cursor-pointer rounded-md p-1.5 text-text-3"
+              className="absolute right-1.5 top-1/2 flex -translate-y-1/2 cursor-pointer rounded-md p-[9px] text-text-3"
               aria-label={revealed ? 'Ocultar senha' : 'Mostrar senha'}
             >
               <Icon name={revealed ? 'eyeOff' : 'eye'} size={18} />

@@ -16,6 +16,9 @@ public interface IAuthService
 
     Task<UserDto> GetCurrentAsync(Guid userId, CancellationToken ct = default);
 
+    Task<UserDto> UpdateProfileAsync(
+        Guid userId, UpdateProfileRequest request, CancellationToken ct = default);
+
     Task<bool> IsSessionValidAsync(
         Guid userId, Guid householdId, bool admin, bool developer, CancellationToken ct = default);
 }

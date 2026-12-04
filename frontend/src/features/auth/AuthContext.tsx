@@ -21,6 +21,7 @@ interface AuthContextValue {
   login: (payload: LoginRequest) => Promise<void>
   register: (payload: RegisterRequest) => Promise<{ pendingApproval: boolean }>
   logout: () => void
+  updateUser: (user: User) => void
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -96,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, user, login, register, logout }),
+    () => ({ status, user, login, register, logout, updateUser: setUser }),
     [status, user, login, register, logout],
   )
 

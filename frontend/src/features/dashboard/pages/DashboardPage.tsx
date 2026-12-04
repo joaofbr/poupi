@@ -48,28 +48,36 @@ export function DashboardPage() {
       </div>
 
       <QuickEntryBar />
-      <GettingStartedCard />
+
+      <div className="mb-[18px]" data-tour="summary">
+        {isError ? (
+          <div className="rounded-2xl border border-border bg-surface shadow-card">
+            <QueryError
+              onRetry={() => {
+                void transactionsQuery.refetch()
+                void categoriesQuery.refetch()
+              }}
+            />
+          </div>
+        ) : isLoading ? (
+          <SummarySkeleton />
+        ) : (
+          <MonthSummaryCards summary={summary} />
+        )}
+      </div>
+
       <BillAlerts />
+      <GettingStartedCard />
       <MonthRecapCard />
       <FounderCard />
 
-      {isError ? (
-        <div className="rounded-2xl border border-border bg-surface shadow-card">
-          <QueryError
-            onRetry={() => {
-              void transactionsQuery.refetch()
-              void categoriesQuery.refetch()
-            }}
-          />
+      {isError ? null : isLoading ? (
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+          <Skeleton height={280} />
+          <Skeleton height={280} />
         </div>
-      ) : isLoading ? (
-        <DashboardSkeleton />
       ) : (
         <>
-          <div className="mb-[18px]" data-tour="summary">
-            <MonthSummaryCards summary={summary} />
-          </div>
-
           <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
             <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
               <div className="mb-[18px] text-[15px] font-bold">
@@ -99,20 +107,14 @@ export function DashboardPage() {
   )
 }
 
-function DashboardSkeleton() {
+function SummarySkeleton() {
   return (
-    <>
-      <div className="mb-[18px] grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-3.5">
-        <div className="col-span-2 lg:col-span-1">
-          <Skeleton height={104} />
-        </div>
-        <Skeleton height={104} />
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-3.5">
+      <div className="col-span-2 lg:col-span-1">
         <Skeleton height={104} />
       </div>
-      <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-        <Skeleton height={280} />
-        <Skeleton height={280} />
-      </div>
-    </>
+      <Skeleton height={104} />
+      <Skeleton height={104} />
+    </div>
   )
 }

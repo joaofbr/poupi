@@ -5,6 +5,7 @@ import type {
   LoginRequest,
   RegisterRequest,
   RegisterResponse,
+  UpdateProfileRequest,
   User,
 } from '@/features/auth/types'
 
@@ -24,6 +25,11 @@ export const authApi = {
 
   async me(): Promise<User> {
     const { data } = await apiClient.get<User>('/auth/me')
+    return data
+  },
+
+  async updateProfile(payload: UpdateProfileRequest): Promise<User> {
+    const { data } = await apiClient.put<User>('/auth/me', payload)
     return data
   },
 

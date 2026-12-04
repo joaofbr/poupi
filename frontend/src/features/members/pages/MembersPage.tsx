@@ -35,11 +35,10 @@ export function MembersPage() {
   const setActiveMutation = useSetMemberActive()
   const resendMutation = useResendMemberInvite()
   const deleteMutation = useDeleteMember()
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   const familyGuideActive = (useOnboarding().data?.familyGuide.length ?? 0) > 0
 
   const [modal, setModal] = useState<{ editing: Member | null } | null>(null)
-  const [confirmingDelete, setConfirmingDelete] = useState<Member | null>(null)
 
   const members = membersQuery.data ?? []
   const saving = createMutation.isPending || updateMutation.isPending
@@ -53,7 +52,8 @@ export function MembersPage() {
       updateMutation.mutate(
         { id: modal.editing.id, input },
         {
-          onSuccess: () => {
+          onSuccess: (member) => {
+            if (user && member.id === user.id) updateUser({ ...user, name: member.name })
             setModal(null)
             showToast('Integrante atualizado')
           },
@@ -78,15 +78,14 @@ export function MembersPage() {
     }
   }
 
-  const handleToggle = (member: Member) => {
+  const handleSetActive = (member: Member, active: boolean) => {
     setActiveMutation.mutate(
-      { id: member.id, active: !member.active },
+      { id: member.id, active },
       {
-        onSuccess: () =>
-          showToast(
-            member.active ? 'Integrante desativado' : 'Integrante reativado',
-            'neutral',
-          ),
+        onSuccess: () => {
+          setModal(null)
+          showToast(active ? 'Integrante reativado' : 'Integrante desativado', 'neutral')
+        },
         onError: showError('Não foi possível alterar o integrante'),
       },
     )
@@ -116,23 +115,18 @@ export function MembersPage() {
     return <Navigate to="/modo-familia" replace />
   }
 
-  const handleDelete = () => {
-    const target = confirmingDelete
-    if (!target) return
-    deleteMutation.mutate(target.id, {
+  const handleDelete = (member: Member) => {
+    deleteMutation.mutate(member.id, {
       onSuccess: () => {
-        setConfirmingDelete(null)
-        showToast(`${target.name} foi excluído`, 'neutral')
+        setModal(null)
+        showToast(`${member.name} foi excluído`, 'neutral')
       },
-      onError: (error) => {
-        setConfirmingDelete(null)
-        showToast(
-          getApiErrorMessage(error, 'Não foi possível excluir o integrante'),
-          'warning',
-        )
-      },
+      onError: showError('Não foi possível excluir o integrante'),
     })
   }
+
+  const editing = modal?.editing ?? null
+  const editingOther = Boolean(editing) && editing?.id !== user?.id
 
   return (
     <div>
@@ -183,17 +177,7 @@ export function MembersPage() {
             <MemberRow
               key={member.id}
               member={member}
-              onEdit={() => setModal({ editing: member })}
-              onToggle={() => handleToggle(member)}
-              onResend={() => handleResend(member)}
-              onDelete={() => setConfirmingDelete(member)}
-              canManage={isAdmin}
-              canToggle={isAdmin && member.id !== user?.id && !member.inviteDeclined}
-              canDelete={isAdmin && member.id !== user?.id}
-              resending={
-                resendMutation.isPending &&
-                resendMutation.variables === member.id
-              }
+              onOpen={isAdmin ? () => setModal({ editing: member }) : undefined}
             />
           ))
         )}
@@ -233,30 +217,29 @@ export function MembersPage() {
         />
       )}
 
-      {confirmingDelete && (
-        <ConfirmDialog
-          title="Excluir integrante"
-          message={`${confirmingDelete.name} perderá o acesso e será removido definitivamente. Integrantes com lançamentos não podem ser excluídos — nesse caso use "Desativar".`}
-          confirmLabel="Excluir"
-          destructive
-          busy={deleteMutation.isPending}
-          onConfirm={handleDelete}
-          onCancel={() => setConfirmingDelete(null)}
-        />
-      )}
-
       {modal && (
         <MemberFormModal
-          editing={modal.editing}
-          lockRole={modal.editing?.id === user?.id}
-          lockEmail={
-            Boolean(modal.editing) &&
-            modal.editing?.id !== user?.id &&
-            !modal.editing?.passwordPending
-          }
+          editing={editing}
+          lockRole={editing?.id === user?.id}
+          lockEmail={Boolean(editing) && !editing?.passwordPending}
+          isSelf={Boolean(editing) && !editingOther}
           saving={saving}
+          resending={resendMutation.isPending}
+          changingStatus={setActiveMutation.isPending}
+          deleting={deleteMutation.isPending}
           onClose={() => setModal(null)}
           onSubmit={handleSubmit}
+          onResend={
+            editing && editing.passwordPending && editing.active && !editing.inviteDeclined
+              ? () => handleResend(editing)
+              : undefined
+          }
+          onSetActive={
+            editing && editingOther && !editing.inviteDeclined
+              ? (active) => handleSetActive(editing, active)
+              : undefined
+          }
+          onDelete={editing && editingOther ? () => handleDelete(editing) : undefined}
         />
       )}
     </div>
@@ -265,109 +248,53 @@ export function MembersPage() {
 
 interface MemberRowProps {
   member: Member
-  onEdit: () => void
-  onToggle: () => void
-  onResend: () => void
-  onDelete: () => void
-  canManage: boolean
-  canToggle: boolean
-  canDelete: boolean
-  resending: boolean
+  onOpen?: () => void
 }
 
-function MemberRow({
-  member,
-  onEdit,
-  onToggle,
-  onResend,
-  onDelete,
-  canManage,
-  canToggle,
-  canDelete,
-  resending,
-}: MemberRowProps) {
+function MemberRow({ member, onOpen }: MemberRowProps) {
   const pending = member.passwordPending && member.active
-  return (
-    <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3 border-b border-border px-4 py-3.5 last:border-b-0">
-      <div className="flex min-w-0 flex-1 basis-[220px] items-center gap-3.5">
-        <Avatar
-          name={member.name}
-          color={member.color}
-          size={44}
-          muted={!member.active}
-        />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="truncate text-[14.5px] font-semibold">
-              {member.name}
-            </span>
-            {pending && (
-              <span
-                className="flex-shrink-0 rounded-full bg-neutral-bg px-2 py-[2px] text-[11px] font-semibold text-neutral"
-                title="Ainda não definiu a senha pelo e-mail de convite"
-              >
-                Convite pendente
-              </span>
-            )}
-            {!member.active && (
-              <span className="flex-shrink-0 rounded-full bg-neutral-bg px-2 py-[2px] text-[11px] font-semibold text-text-3">
-                {member.inviteDeclined ? 'Recusou o convite' : 'Inativo'}
-              </span>
-            )}
-          </div>
-          <div className="truncate text-[12.5px] text-text-3">
-            {member.role === 'Admin' ? 'Administrador' : 'Membro'} ·{' '}
-            {member.inviteDeclined ? 'mantido só no histórico de lançamentos' : member.email}
-          </div>
-        </div>
-      </div>
-
-      {canManage && (
-        <div className="ml-auto flex flex-shrink-0 items-center gap-2">
+  const content = (
+    <>
+      <Avatar name={member.name} color={member.color} size={44} muted={!member.active} />
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="min-w-0 max-w-full truncate text-[14.5px] font-semibold">{member.name}</span>
           {pending && (
-            <button
-              type="button"
-              onClick={onResend}
-              disabled={resending}
-              title="Reenviar convite por e-mail"
-              className="whitespace-nowrap rounded-[10px] border border-border-strong px-3 py-2 text-[12.5px] font-semibold text-text-2 hover:bg-surface-2 disabled:opacity-60"
-            >
-              {resending ? 'Enviando...' : 'Reenviar convite'}
-            </button>
+            <span className="flex-shrink-0 rounded-full bg-neutral-bg px-2 py-[2px] text-[11px] font-semibold text-neutral">
+              Convite pendente
+            </span>
           )}
-          {canToggle && (
-            <button
-              type="button"
-              onClick={onToggle}
-              className="whitespace-nowrap rounded-[10px] border border-border-strong px-3 py-2 text-[12.5px] font-semibold text-text-2 hover:bg-surface-2"
-            >
-              {member.active ? 'Desativar' : 'Reativar'}
-            </button>
+          {!member.active && (
+            <span className="flex-shrink-0 rounded-full bg-neutral-bg px-2 py-[2px] text-[11px] font-semibold text-text-3">
+              {member.inviteDeclined ? 'Recusou o convite' : 'Inativo'}
+            </span>
           )}
-          {!member.inviteDeclined && (
-            <button
-              type="button"
-              onClick={onEdit}
-              title="Editar"
-              aria-label={`Editar ${member.name}`}
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] border border-border text-text-2 hover:bg-surface-2"
-            >
-              <Icon name="pencil" size={16} />
-            </button>
-          )}
-          {canDelete && (
-            <button
-              type="button"
-              onClick={onDelete}
-              title="Excluir integrante"
-              aria-label={`Excluir ${member.name}`}
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-[10px] border border-border text-text-3 hover:border-expense hover:bg-expense-bg hover:text-expense"
-            >
-              <Icon name="trash" size={16} />
-            </button>
-          )}
-        </div>
-      )}
-    </div>
+        </span>
+        <span className="block truncate text-[12.5px] text-text-3">
+          {member.role === 'Admin' ? 'Administrador' : 'Membro'} ·{' '}
+          {member.inviteDeclined ? 'mantido só no histórico de lançamentos' : member.email}
+        </span>
+      </span>
+    </>
+  )
+
+  if (!onOpen) {
+    return (
+      <div className="flex items-center gap-3.5 border-b border-border px-4 py-3.5 last:border-b-0">
+        {content}
+      </div>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={member.inviteDeclined ? `Ver ${member.name}` : `Editar ${member.name}`}
+      className="flex w-full items-center gap-3.5 border-b border-border px-4 py-3.5 text-left transition-colors last:border-b-0 hover:bg-surface-2/60"
+    >
+      {content}
+      <Icon name="chevronRight" size={18} className="flex-shrink-0 text-text-3" />
+    </button>
   )
 }

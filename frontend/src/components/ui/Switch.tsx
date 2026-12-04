@@ -14,7 +14,7 @@ export function Switch({ checked, label, onChange, disabled = false }: SwitchPro
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-[28px] w-[48px] flex-shrink-0 rounded-full transition-colors disabled:opacity-60 ${
+      className={`relative h-[28px] w-[48px] flex-shrink-0 rounded-full transition-colors before:absolute before:-inset-x-1 before:-inset-y-2 disabled:opacity-60 ${
         checked ? 'bg-primary' : 'bg-border-strong'
       }`}
     >
