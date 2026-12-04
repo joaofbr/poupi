@@ -265,7 +265,8 @@ Regras para não vazar dados entre contas:
   que o total é aceito e aparece como "faltou R$ X", sem levar o resto para a fatura seguinte. Rotas
   `GET api/cards/payments?year&month`, `PUT` e `DELETE api/cards/{id}/payments/{ano}/{mês}` (mês de 1 a 12). Em
   Cartões, a última fatura fechada (`useClosedBills`) fica visível até ser marcada ou até a próxima fechar: depois do
-  vencimento mostra "venceu há N dias" e "Já pagou?". O aviso de vencimento do Início some quando a fatura é marcada e
+  vencimento mostra "venceu há N dias" e "Já pagou?". Em Transações, o resumo de faturas do mês (`BillSummary`) troca
+  as datas de fechamento e vencimento por "Paga em DD/MM" (e "faltou R$ X") quando a fatura foi marcada. O aviso de vencimento do Início some quando a fatura é marcada e
   tem o botão "Já paguei"; fatura vencida não vira aviso no Início. A folha (`BillPaymentSheet`) é montada pela página,
   não pela linha do aviso, para não desmontar quando o aviso some.
 - `features/cards/billing.ts` espelha a regra para a dica do formulário e o resumo de faturas. Mudou

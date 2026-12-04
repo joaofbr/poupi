@@ -36,7 +36,7 @@ const uniqueMonths = (months: Month[]) => [
   ...new Map(months.map((month) => [monthKey(month), month])).values(),
 ]
 
-function useBillPayments(months: Month[]) {
+export function useBillPayments(months: Month[]) {
   const unique = uniqueMonths(months)
   const queries = useQueries({
     queries: unique.map((month) => ({

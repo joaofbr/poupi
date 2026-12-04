@@ -1,6 +1,8 @@
-import { formatMoney } from '@/lib/format'
+import { Icon } from '@/components/ui/Icon'
+import { formatDateShort, formatMoney } from '@/lib/format'
 import type { TransactionEntry } from '@/features/finance/transactionEntries'
 import { billDates } from '../billing'
+import { useBillPayments } from '../hooks'
 import { cardFinish } from '../palette'
 import type { Month } from '../billing'
 import type { Card } from '../types'
@@ -26,6 +28,7 @@ export function BillSummary({
   onSelect,
   onAssign,
 }: BillSummaryProps) {
+  const payments = useBillPayments([period])
   const bills = cards
     .map((card) => ({
       card,
@@ -61,6 +64,8 @@ export function BillSummary({
           {bills.map(({ card, total }) => {
             const selected = selectedCardId === card.id
             const { closing, due } = billDates(card, period)
+            const payment = payments.paymentOf(card, period)
+            const missing = payment ? Math.round((total - payment.amount) * 100) / 100 : 0
             return (
               <button
                 key={card.id}
@@ -78,9 +83,29 @@ export function BillSummary({
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-semibold">{card.name}</span>
-                  <span className="mt-0.5 block truncate text-[12px] text-text-3">
-                    Fecha {closing} · vence {due}
-                  </span>
+                  {payment ? (
+                    <span className="mt-0.5 block text-[12px] text-text-3">
+                      <span className="whitespace-nowrap font-semibold text-income">
+                        <Icon
+                          name="check"
+                          size={13}
+                          strokeWidth={2.6}
+                          className="-mt-0.5 mr-1 inline-block align-middle"
+                        />
+                        Paga em {formatDateShort(payment.paidOn)}
+                      </span>
+                      {missing > 0 && (
+                        <>
+                          {' · '}
+                          <span className="whitespace-nowrap">faltou {formatMoney(missing)}</span>
+                        </>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="mt-0.5 block truncate text-[12px] text-text-3">
+                      Fecha {closing} · vence {due}
+                    </span>
+                  )}
                 </span>
                 <span className="whitespace-nowrap text-[15px] font-bold text-expense">
                   {formatMoney(total)}
