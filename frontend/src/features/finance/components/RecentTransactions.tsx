@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { formatDateShort, formatMoney } from '@/lib/format'
 import { CategoryIconBadge } from './CategoryIconBadge'
 import { SeriesBadge } from './SeriesBadge'
-import { groupTransactions } from '../transactionEntries'
+import { groupTransactions, latestRegisteredFirst } from '../transactionEntries'
 import type { Category, Transaction } from '../types'
 
 interface RecentTransactionsProps {
@@ -22,9 +22,7 @@ export function RecentTransactions({
 }: RecentTransactionsProps) {
   const navigate = useNavigate()
   const byId = new Map(categories.map((c) => [c.id, c]))
-  const recent = groupTransactions(transactions)
-    .sort((a, b) => b.transaction.date.localeCompare(a.transaction.date))
-    .slice(0, 5)
+  const recent = groupTransactions(transactions).sort(latestRegisteredFirst).slice(0, 5)
 
   return (
     <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">

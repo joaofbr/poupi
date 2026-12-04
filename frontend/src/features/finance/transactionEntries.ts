@@ -40,8 +40,13 @@ export function sortEntries<T extends { entry: TransactionEntry }>(
   order: TransactionOrder,
 ): T[] {
   if (order === 'date') return rows
-  return [...rows].sort(
-    (a, b) => Date.parse(b.entry.createdAt) - Date.parse(a.entry.createdAt),
+  return [...rows].sort((a, b) => latestRegisteredFirst(a.entry, b.entry))
+}
+
+export function latestRegisteredFirst(a: TransactionEntry, b: TransactionEntry): number {
+  return (
+    Date.parse(b.createdAt) - Date.parse(a.createdAt) ||
+    b.transaction.date.localeCompare(a.transaction.date)
   )
 }
 
