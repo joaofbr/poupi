@@ -340,8 +340,9 @@ Regras para não vazar dados entre contas:
   em `src/data/site.ts`. O cadastro e o aceite de convite no app linkam as duas páginas (`LegalConsent`, `env.siteUrl`).
 - O app serve a própria fonte (`@fontsource-variable/inter`); não volte a carregar fonte de CDN, porque a política
   afirma que nada no navegador fala com terceiros.
-- Ainda não há CNPJ nem redes sociais: o rodapé não mostra esses itens. O e-mail de contato (`CONTACT_EMAIL`) e o
-  nome do responsável (`OWNER_NAME`) ficam em `src/data/site.ts`; enquanto forem `null`, aparece "a definir".
+- Ainda não há CNPJ nem redes sociais: o rodapé não mostra esses itens. O e-mail de contato (`CONTACT_EMAIL`,
+  `contato@seupoupi.com.br`, encaminhado pelo Email Routing da Cloudflare) e o nome do responsável (`OWNER_NAME`, ainda
+  `null`) ficam em `src/data/site.ts`.
 - Revisão visual: `astro preview` e capturas com `playwright-core` em 360×640, 390×664 (iPhone com a barra do Safari),
   768×1024, 844×390, 1024×768, 1366×657, 1440×900 e 1920×1080, nos dois temas e com movimento reduzido, e no WebKit
   (`webkit` do Playwright com `devices['iPhone 12']`) para pegar diferenças do Safari. Confira rolagem horizontal zero,

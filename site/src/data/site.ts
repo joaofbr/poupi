@@ -10,7 +10,7 @@ export const LINKS = {
   dpo: '/privacidade/#encarregado',
 }
 
-export const CONTACT_EMAIL: string | null = null
+export const CONTACT_EMAIL: string | null = 'contato@seupoupi.com.br'
 
 export const OWNER_NAME: string | null = null
 
