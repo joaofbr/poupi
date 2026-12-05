@@ -1,16 +1,14 @@
 ---
+import Icon from '../Icon.astro'
 import { LINKS } from '../../data/site'
 ---
 
-<section class="final block" aria-labelledby="final-title">
+<section class="final" aria-labelledby="final-title">
   <div class="wrap">
-    <div class="final-box">
-      <h2 class="display" id="final-title">Seu próximo mês pode fechar assim.</h2>
-      <p>Peça acesso ao beta. A gente libera sua conta e avisa por e-mail.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href={LINKS.register}>Pedir acesso ao beta</a>
-        <a class="btn btn-ghost" href={LINKS.login}>Já tenho conta</a>
-      </div>
+    <h2 class="display" id="final-title">Comece pela próxima fatura.</h2>
+    <div class="final-cta">
+      <a class="pill pill-mint pill-lg" href={LINKS.register}>Criar minha conta<Icon name="arrow" /></a>
+      <p>Grátis durante o beta. Conta liberada no mesmo dia.</p>
     </div>
   </div>
 </section>

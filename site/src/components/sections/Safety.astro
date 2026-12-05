@@ -1,0 +1,55 @@
+---
+import Icon from '../Icon.astro'
+import { LINKS } from '../../data/site'
+
+const asks = [
+  { title: 'Nome', text: 'Do jeito que você quer ser chamado.' },
+  { title: 'E-mail', text: 'Para entrar e receber os avisos que você escolher.' },
+  { title: 'Uma senha', text: 'Criada por você, só para o Poupi.' },
+]
+
+const nevers = [
+  { title: 'Senha do banco', text: 'O Poupi não se conecta ao seu banco.' },
+  { title: 'CPF', text: 'Nome e e-mail bastam para criar a conta.' },
+  { title: 'Número do cartão', text: 'No Poupi, o cartão é só um nome e os dias de fechar e vencer.' },
+  { title: 'Agência e conta', text: 'Nenhum dado bancário entra no Poupi.' },
+]
+---
+
+<section class="safety" id="seguranca" aria-labelledby="safety-title">
+  <div class="wrap">
+    <div class="safety-head">
+      <h2 class="display" id="safety-title">Sem senha do banco. Sem CPF.</h2>
+      <p>Você anota o que gastou e o Poupi organiza. Por isso o cadastro pede tão pouco, e nada que dê acesso ao seu dinheiro.</p>
+    </div>
+    <div class="safety-panels">
+      <div class="safety-panel asks">
+        <h3>Para criar a conta</h3>
+        <ul>
+          {asks.map((item) => (
+            <li>
+              <Icon name="yes" />
+              <div><strong>{item.title}</strong><span>{item.text}</span></div>
+            </li>
+          ))}
+        </ul>
+        <p class="safety-done">É tudo. A conta é liberada no mesmo dia.</p>
+      </div>
+      <div class="safety-panel nevers" data-strike>
+        <h3>O que o Poupi nunca pede</h3>
+        <ul>
+          {nevers.map((item, index) => (
+            <li style={`--i: ${index}`}>
+              <Icon name="no" />
+              <div><strong><span class="struck">{item.title}<i class="strike" aria-hidden="true"></i></span></strong><span>{item.text}</span></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="safety-foot">
+      <p>Não vendemos dados e não mostramos anúncios. Os e-mails de aviso não mostram valores.</p>
+      <a class="pill pill-outline" href={LINKS.privacy}>Ler a política de privacidade<Icon name="external" /></a>
+    </div>
+  </div>
+</section>

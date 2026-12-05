@@ -1,0 +1,93 @@
+---
+import { Picture } from 'astro:assets'
+import Icon from '../Icon.astro'
+import confirm from '../../assets/screens/confirmar.png'
+import transactions from '../../assets/screens/transacoes.png'
+import home from '../../assets/screens/inicio.png'
+
+const steps = [
+  {
+    id: 'lancar',
+    label: 'Lançar',
+    title: 'Escreva como você fala.',
+    text: '“uber 25 ontem nubank” vira uma despesa de R$ 25 em Transporte, com a data de ontem, no cartão Nubank. Você confere e salva. Se algo saiu diferente, “Ajustar” abre o formulário completo.',
+    image: confirm,
+    tone: 'mint',
+    alt: 'Tela Confirmar lançamento: despesa de R$ 25,00, Uber, Transporte, ontem, cartão Nubank',
+  },
+  {
+    id: 'fatura',
+    label: 'Fatura',
+    title: 'Cada compra na fatura certa.',
+    text: 'O Poupi sabe o dia em que cada cartão fecha. Comprou depois do fechamento, vai para a fatura seguinte. Parcelou, cada parcela cai na fatura em que vai ser cobrada.',
+    image: transactions,
+    tone: 'cream',
+    alt: 'Tela Transações: faturas de dezembro do Itaú, R$ 292,00, e do Nubank, R$ 879,48, com as datas de fechamento e vencimento',
+  },
+  {
+    id: 'aviso',
+    label: 'Aviso',
+    title: 'Aviso antes de fechar e de vencer.',
+    text: 'No Início aparecem as faturas que fecham nos próximos dias e as que estão para vencer. Tocou em “Já paguei”, o aviso some. Se quiser, ele chega também por e-mail.',
+    image: home,
+    tone: 'mint',
+    alt: 'Tela Início: saldo do mês e o aviso Itaú, fatura vence em 3 dias, com o botão Já paguei',
+  },
+]
+---
+
+<section class="how" id="como" aria-labelledby="how-title" data-tabs>
+  <div class="wrap how-grid">
+    <div class="how-copy">
+      <h2 class="display" id="how-title">Do gasto ao aviso, sem planilha.</h2>
+      <div class="how-bar">
+        <div class="tablist" role="tablist" aria-label="Como funciona">
+          {steps.map((step, index) => (
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              id={`tab-${step.id}`}
+              aria-controls={`painel-${step.id}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+            >
+              {step.label}<span class="tab-progress" aria-hidden="true"></span>
+            </button>
+          ))}
+        </div>
+        <button type="button" class="tab-pause" data-pause aria-label="Pausar a troca automática" hidden>
+          <Icon name="pause" class="when-playing" />
+          <Icon name="play" class="when-paused" />
+        </button>
+      </div>
+      {steps.map((step, index) => (
+        <div
+          class:list={['how-panel', { on: index === 0 }]}
+          role="tabpanel"
+          id={`painel-${step.id}`}
+          aria-labelledby={`tab-${step.id}`}
+          data-panel
+        >
+          <p class="how-step">{index + 1} de {steps.length} · {step.label}</p>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </div>
+      ))}
+    </div>
+    <div class="how-shots">
+      {steps.map((step, index) => (
+        <div class:list={['shot', step.tone, { on: index === 0 }]} data-shot>
+          <Picture
+            src={step.image}
+            formats={['avif']}
+            fallbackFormat="webp"
+            widths={[240, 320, 480, 640, 780]}
+            sizes="(min-width: 1334px) 320px, (min-width: 1000px) 24vw, 240px"
+            alt={step.alt}
+          />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -7,12 +7,13 @@ import { LINKS } from '../../data/site'
   <div class="wrap nav-inner">
     <a class="brand" href="/" aria-label="Poupi, início"><Icon name="mark" />poupi</a>
     <nav class="nav-links" aria-label="Seções">
-      <a href="/#mes">Como funciona</a>
-      <a href="/#familia">Família</a>
+      <a href="/#como">Como funciona</a>
       <a href="/#seguranca">Segurança</a>
       <a href="/#perguntas">Perguntas</a>
     </nav>
-    <a class="btn btn-ghost btn-enter" href={LINKS.login}>Entrar</a>
-    <a class="btn btn-primary" href={LINKS.register}>Pedir acesso</a>
+    <div class="nav-actions">
+      <a class="pill pill-line" href={LINKS.login}>Entrar</a>
+      <a class="pill pill-mint" href={LINKS.register}>Criar conta</a>
+    </div>
   </div>
 </header>

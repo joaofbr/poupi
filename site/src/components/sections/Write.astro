@@ -1,0 +1,22 @@
+---
+const rows = [
+  { tone: 'light', phrases: ['uber 25 ontem nubank', 'mercado 89,90', 'tênis 600 em 3x', 'recebi 3000 salário'] },
+  { tone: 'deep', phrases: ['farmácia 47,30 itaú', 'ifood 58,90 ontem', 'presente 150 no cartão', 'posto 180 nubank'] },
+]
+---
+
+<section class="write" aria-labelledby="write-title">
+  <div class="wrap write-head">
+    <h2 class="display" id="write-title">Escreva do seu jeito.</h2>
+    <p>Valor, data, cartão, parcelas e categoria saem da frase. Você só confere antes de salvar.</p>
+  </div>
+  <div class="marquee" aria-hidden="true">
+    {rows.map((row, index) => (
+      <div class:list={['mq', row.tone, { rev: index % 2 === 1 }]}>
+        {[...row.phrases, ...row.phrases].map((phrase) => (
+          <span class="mq-item">{phrase}<i class="mq-coin"></i></span>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>

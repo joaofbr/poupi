@@ -19,7 +19,7 @@ export const LEGAL_UPDATED = '4 de dezembro de 2026'
 export const FOUNDER_PRICE = { individual: 'R$ 10', family: 'R$ 15' }
 
 export const SITE = {
-  title: 'Poupi: escreveu, tá lançado',
+  title: 'Poupi: saiba quanto da sua fatura já foi',
   description:
-    'Controle financeiro pessoal e da família. Escreva o gasto como você falaria e o Poupi lança com valor, categoria, data e cartão. Grátis durante o beta.',
+    'Controle financeiro pessoal e da família. Escreva o gasto como você fala e o Poupi põe cada compra na fatura certa e avisa antes de fechar e de vencer. Grátis durante o beta.',
 }

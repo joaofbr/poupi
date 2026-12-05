@@ -1,0 +1,26 @@
+---
+import Icon from '../Icon.astro'
+import { FOUNDER_PRICE, LINKS } from '../../data/site'
+
+const highlight = 'Grátis durante o beta.'
+const rest = 'Sem cartão de crédito para começar e com a conta liberada no mesmo dia. Quem entra agora guarda o preço de fundador.'
+const words = [
+  ...highlight.split(' ').map((text) => ({ text, gold: true })),
+  ...rest.split(' ').map((text) => ({ text, gold: false })),
+]
+---
+
+<section class="free" aria-labelledby="free-title">
+  <div class="wrap">
+    <h2 class="display free-words" id="free-title" aria-label={`${highlight} ${rest}`} data-reveal>
+      {words.map((word) => <span class:list={['w', { gold: word.gold }]} aria-hidden="true">{word.text}</span>)}
+    </h2>
+    <div class="free-cta">
+      <a class="pill pill-mint pill-lg" href={LINKS.register}>Criar minha conta<span class="nudge-target" data-nudge><Icon name="arrow" /></span></a>
+      <p>
+        Preço de fundador: {FOUNDER_PRICE.individual} por mês no individual e {FOUNDER_PRICE.family} no família, quando a
+        cobrança começar. Avisamos antes de cobrar qualquer coisa.
+      </p>
+    </div>
+  </div>
+</section>

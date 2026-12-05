@@ -7,7 +7,7 @@ namespaces, repositório `joaofbr/poupi`). Não reintroduza o nome antigo. Monor
 - `backend/`: ASP.NET Core (.NET 10), EF Core, PostgreSQL, JWT. Camadas `Domain`, `Application`,
   `Infrastructure` e `Api` (o Domain não depende de ninguém, a Api só conversa com a Application).
 - `frontend/`: React 19, TypeScript, Vite, Tailwind v4, TanStack Query, empacotável com Capacitor.
-- `site/`: landing page de vitrine (Astro + Tailwind v4 + GSAP), projeto Cloudflare Pages próprio.
+- `site/`: landing page de vitrine (Astro + Tailwind v4), projeto Cloudflare Pages próprio.
 - `infra/keepalive/`: Cloudflare Worker agendado que mantém a API do Render acordada (ver "Infra").
 - `docs/PLANO.md`: plano original. Descreve o modelo antigo de **uma família por instalação**,
   que não vale mais. O modelo atual está neste arquivo e no `README.md`.
@@ -379,28 +379,27 @@ Regras para não vazar dados entre contas:
 
 ## Site de vitrine (`site/`)
 
-- Página única que conta um novembro da Marina (e do Lucas, no plano família) com o app real no celular. Visual
-  aprovado no protótipo de 2026-11-16; decisões de design na memória do projeto. Os botões levam a `/register` e
-  `/login` do app (`src/data/site.ts`).
-- **Todo número sai de `src/data/story.ts`** (lançamentos, totais, fatura, categorias, integrantes). Mudou um valor?
-  Mude ali; as cenas e o texto dos painéis calculam a partir dele, e os números precisam bater entre as cenas
-  (dia 16: saldo R$ 3.995,10; dia 30: despesas R$ 2.497,70).
-- Duas montagens de cada cena:
-  - **Parada** (padrão do HTML): sem JS ou tela com menos de 600px de altura (celular deitado). Painéis empilhados
-    e o celular no estado final.
-  - **Animada**: classe `is-animated` no `<html>` (posta no `<head>` por `ANIMATED_QUERY`, de `scripts/motion.ts`).
-    **Rolagem livre, nada prende a tela** (sem ScrollTrigger, de propósito: as cenas presas davam trancos com mouse
-    de roda e saíam de sincronia no iPhone). O celular fica fixo com `position: sticky` (ao lado no desktop, num
-    bloco no topo no celular) e cada etapa de texto que passa da linha de ativação leva a linha do tempo da cena até
-    o rótulo daquela etapa (`tweenTo` em `runChapter`), em tempo, não preso à rolagem. Rolar rápido só leva ao estado
-    certo. Com movimento reduzido, a mesma montagem com trocas instantâneas.
-  - O topo toca sozinho uma vez quando o celular dele fica mais da metade visível; "Ver de novo" repete.
-  - Ao trocar de modo (redimensionar), o script restaura o HTML original de cada cena e monta de novo.
-- No celular, o bloco fixo mostra a faixa do mês e uma janela do celular, e a "câmera" desce pelo celular (`pan` em
-  `scenes.ts`) em vez de encolhê-lo, para o texto do app continuar legível. Os textos passam por baixo do bloco.
-- O script das cenas espera as folhas de estilo (`whenStylesReady`): o Safari pode rodar o módulo antes de aplicar o
-  CSS, e a animação gravaria o estado sem estilo como ponto de partida.
-- A tela do app é desenhada em 390×844 e escalada por `--k` (largura da tela ÷ 390). Sem JS, `--k` sai de `--pw-n`.
+- Página única com o gancho da fatura do cartão, aprovada no protótipo "B refinada" de 2026-12-05 (decisões e o que o
+  usuário recusou na memória do projeto). Ordem: menu fixo, topo, "Escreva do seu jeito", "Do gasto ao aviso",
+  segurança, grátis, perguntas, chamada final e rodapé. Os botões levam a `/register` e `/login` do app
+  (`src/data/site.ts`).
+- Paleta fixa e clara na página (`html.landing`), sem tema escuro, de propósito; as páginas legais seguem o tema do
+  sistema. Verde-escuro `#0c3a2d`, botão `#10b981` com texto `#04140d`, dourado da moeda `#f6c445`, creme `#f6f0df`,
+  verde-claro `#e3f4ec`. "Grátis durante o beta" aparece sempre com mais destaque que o preço.
+- As telas são capturas reais do app com dados de demonstração (`src/assets/screens`, celular 390×844 em 2x, tema
+  claro), servidas pelo `<Picture>` em AVIF com reserva WebP. Mudou a tela no app? Capture de novo. O celular do topo
+  é só uma moldura em CSS em volta da captura, reto e inteiro.
+- O topo tem os cantos de baixo arredondados e sombra por cima da faixa creme (`.layer` com margem negativa de
+  `--hero-r`). "Escreva do seu jeito" fica presa logo abaixo do menu (`position: sticky`) enquanto "Do gasto ao aviso"
+  passa por cima; com menos de 600px de altura ela rola normal.
+- Movimento em `src/scripts/landing.ts`. Tudo some com movimento reduzido, e a página fica completa sem JS (a classe
+  `js` do `<html>` vem de um script inline no `Base.astro`):
+  - abas Lançar/Fatura/Aviso trocam a cada 6 s só com a seção na tela, com pausa e setas do teclado; sem JS, as três
+    aparecem empilhadas;
+  - "O que o Poupi nunca pede" ganha o risco dourado quando aparece;
+  - a frase do grátis acende palavra por palavra com a rolagem (as apagadas continuam legíveis) e a seta do botão dá
+    dois toques no fim.
+- Perguntas usam `<details name="perguntas">`: uma aberta por vez, ícone de chevron.
 - Páginas legais: `/termos/` e `/privacidade/` (layout `src/layouts/Legal.astro`). O texto descreve o que o app faz
   de verdade (dados guardados, validade de sessão e convites, provedores Render, Neon, Cloudflare e Brevo, nenhum
   cookie). Mudou algo disso no app? Atualize a política e a data `LEGAL_UPDATED`
@@ -415,9 +414,12 @@ Regras para não vazar dados entre contas:
   `contato@seupoupi.com.br`, encaminhado pelo Email Routing da Cloudflare) e o nome do responsável (`OWNER_NAME`, ainda
   `null`) ficam em `src/data/site.ts`.
 - Revisão visual: `astro preview` e capturas com `playwright-core` em 360×640, 390×664 (iPhone com a barra do Safari),
-  768×1024, 844×390, 1024×768, 1366×657, 1440×900 e 1920×1080, nos dois temas e com movimento reduzido, e no WebKit
-  (`webkit` do Playwright com `devices['iPhone 12']`) para pegar diferenças do Safari. Confira rolagem horizontal zero,
-  o estado do celular em cada etapa e a ida rápida até o fim e de volta ao topo.
+  768×1024, 844×390, 1024×768, 1366×657, 1440×900 e 1920×1080, com movimento reduzido, sem JS, as páginas legais nos
+  dois temas, e no WebKit (`webkit` do Playwright com `devices['iPhone 12']`) para pegar diferenças do Safari. No Windows,
+  o WebKit do Playwright desenhou as fontes variáveis sem o peso (tudo fino, em 2026-12-05); confira o peso no Chrome.
+  Confira
+  rolagem horizontal zero e, rolando de verdade (captura de página inteira não rola), a faixa presa, as abas, o risco
+  e a frase do grátis.
 - `public/og.png` é uma captura do topo; mudou o topo, gere de novo.
 - Cloudflare Pages `poupi-site`: raiz `site`, build `npm run build`, saída `dist`, `NODE_VERSION=24` (o Astro 7
   exige Node 22.23.4 ou mais). O Cloudflare instala com `npm ci` do npm 10, que recusa lock gerado pelo npm 11
